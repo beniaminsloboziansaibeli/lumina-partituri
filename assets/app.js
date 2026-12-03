@@ -476,6 +476,55 @@ const Winter = (() => {
 })();
 addEventListener('resize', () => { clearTimeout(Winter._t); Winter._t = setTimeout(Winter.resize, 200); });
 
+/* ---------------- fulgi la atingere (nu în cititorul de partituri) ---------------- */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cv = document.createElement('canvas'); cv.className = 'tapsnow'; cv.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(cv);
+  const cx = cv.getContext('2d'), rnd = (a, b) => a + Math.random() * (b - a);
+  let parts = [], raf = 0, last = 0;
+  const size = () => { const r = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * r; cv.height = innerHeight * r; cx.setTransform(r, 0, 0, r, 0, 0); };
+  size(); addEventListener('resize', size);
+  function crystal(r) {
+    cx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const an = k * Math.PI / 3, c = Math.cos(an), s = Math.sin(an), bx = c * r * .55, by = s * r * .55;
+      cx.moveTo(0, 0); cx.lineTo(c * r, s * r);
+      cx.moveTo(bx, by); cx.lineTo(bx + Math.cos(an + .8) * r * .35, by + Math.sin(an + .8) * r * .35);
+      cx.moveTo(bx, by); cx.lineTo(bx + Math.cos(an - .8) * r * .35, by + Math.sin(an - .8) * r * .35);
+    }
+    cx.stroke();
+  }
+  function tick(tm) {
+    const dt = Math.min(tm - last, 40) / 16.7; last = tm;
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    const winter = theme === 'winter', col = winter ? '234,243,255' : '120,150,190';
+    parts = parts.filter(p => (p.t += dt * 16.7) < p.life);
+    for (const p of parts) {
+      const k = p.t / p.life, a = (1 - k) * (1 - k);
+      p.vx *= .955; p.vy = p.vy * .955 + .035 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.spin * dt;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.globalAlpha = a * p.a;
+      if (winter) { cx.shadowColor = 'rgba(200,228,255,.9)'; cx.shadowBlur = 6; }
+      if (p.crystal) { cx.strokeStyle = `rgb(${col})`; cx.lineWidth = 1.1; cx.lineCap = 'round'; crystal(p.r * (1 - k * .3)); }
+      else { cx.fillStyle = `rgb(${col})`; cx.beginPath(); cx.arc(0, 0, p.r * .3, 0, 6.283); cx.fill(); }
+      cx.restore();
+    }
+    raf = parts.length ? requestAnimationFrame(tick) : 0;
+    if (!raf) cx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+  addEventListener('pointerdown', e => {
+    if (!e.isPrimary || document.body.classList.contains('viewing')) return;
+    const n = 9, base = rnd(0, 6.283);
+    for (let i = 0; i < n; i++) {
+      const an = base + i * 6.283 / n + rnd(-.25, .25), sp = rnd(1.6, 3.4), crystal = i % 2 === 0;
+      parts.push({ x: e.clientX, y: e.clientY, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - .6, r: crystal ? rnd(5, 8) : rnd(5, 9),
+        crystal, rot: rnd(0, 6.283), spin: rnd(-.05, .05), t: 0, life: rnd(800, 1200), a: crystal ? .95 : .8 });
+    }
+    if (parts.length > 120) parts = parts.slice(-120);
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  }, { passive: true });
+})();
+
 applyLang(); applyTheme(); route();
 if (!mine) setTimeout(openPick, 500);
 })();

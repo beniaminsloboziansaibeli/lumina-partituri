@@ -183,3 +183,6 @@ body.docked .foot{padding-bottom:120px}
   .pick-g button:nth-child(even){padding-left:4px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* fulgi la atingere */
+.tapsnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
