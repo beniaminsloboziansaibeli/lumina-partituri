@@ -1,0 +1,94 @@
+/* Tema „Retro” — gravură de secol XIX, fără chenare drepte: titlu pe arc, raze de lumină gravate, medalion, fleuroni. Tipar negru + carmin pe fildeș. */
+[data-theme=paper]{
+  --bg:#f6f0e3; --ink:#1c1915; --ink-2:#3d362d; --mute:#877c6a; --line:rgba(28,25,21,.13); --line-strong:rgba(28,25,21,.55);
+  --accent:#a3171b; --sheet:#fffdf7; --sheet-shadow:0 1px 1px rgba(40,30,10,.1),0 18px 32px -18px rgba(40,30,10,.38);
+  --btn:#1c1915; --btn-ink:#f6f0e3; --btn-mute:rgba(246,240,227,.65);
+  --v-bg:#ece5d4; --v-bar:#f6f0e3; --tab-on:#fffdf7; --page-shadow:0 1px 2px rgba(40,30,10,.16),0 22px 40px -24px rgba(40,30,10,.45);
+  --dock:#1c1915; --dock-ink:#f6f0e3; --dock-btn:#f6f0e3; --dock-btn-ink:#1c1915; --dock-track:rgba(246,240,227,.22);
+  --pick-bg:#f6f0e3; --radius:999px; --leader:none;
+  --display:'Playfair Display',Didot,'Bodoni 72',serif; --ui:'Old Standard TT',Georgia,serif; --label:'Old Standard TT',Georgia,serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme=paper] body{background:var(--grain),var(--bg);font-size:17px}
+[data-theme=paper] .mast-ed{letter-spacing:.24em;font-size:11.5px}
+[data-theme=paper] .theme-sw button.on{background:var(--ink);color:var(--bg)}
+
+/* --- titlu: fără ramă, doar curbe --- */
+[data-theme=paper] .title-page{padding-top:clamp(20px,4vw,40px);padding-bottom:clamp(30px,5vw,56px)}
+/* raze de lumină gravate, ca într-o gravură — „Lumina s-a arătat” */
+[data-theme=paper] .title-page::before{content:"";position:absolute;z-index:-1;left:50%;top:44%;width:min(1100px,150vw);aspect-ratio:1;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(from 0deg,rgba(163,23,27,.16) 0deg .35deg,transparent .35deg 3deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 0 14%,#000 22%,rgba(0,0,0,.5) 42%,transparent 62%);mask-image:radial-gradient(circle,transparent 0 14%,#000 22%,rgba(0,0,0,.5) 42%,transparent 62%);
+  animation:rays 240s linear infinite}
+@keyframes rays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+[data-theme=paper] .kick,[data-theme=paper] .swell,[data-theme=paper] .edline{display:none}
+[data-theme=paper] .arc{display:block;width:min(560px,92%);margin:0 auto -6px}
+[data-theme=paper] .arc svg{width:100%;height:auto;overflow:visible}
+[data-theme=paper] .arc text{font-family:var(--ui);font-size:21px;letter-spacing:.42em;fill:var(--ink);text-transform:uppercase}
+[data-theme=paper] .title-page h1{margin-top:0}
+[data-theme=paper] .title-page h1 span{font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);font-size:clamp(56px,13vw,164px);line-height:.9;text-shadow:0 0 0 transparent}
+[data-theme=paper] .title-page h1 em{font-style:italic;font-weight:400;font-size:clamp(38px,7.6vw,94px);line-height:1.05;margin-top:2px}
+[data-theme=paper] .fleuron{display:block;width:min(300px,76%)}
+[data-theme=paper] .orn{margin-top:22px}
+[data-theme=paper] .forces{font-style:italic;font-size:clamp(16px,1.8vw,19px);color:var(--ink-2);margin-top:16px}
+[data-theme=paper] .seal{display:block;width:118px;margin:26px auto 0;color:var(--accent);transform:rotate(-8deg)}
+[data-theme=paper] .seal svg{width:100%;height:auto}
+[data-theme=paper] .seal-ring{font-family:var(--ui);font-size:10.5px;letter-spacing:.16em;fill:var(--accent);text-transform:uppercase}
+[data-theme=paper] .seal-num{font-family:var(--display);font-weight:700;font-size:30px;fill:var(--accent)}
+
+/* --- mapa: fără cutie; separată de fleuroni --- */
+[data-theme=paper] .mapa{max-width:960px;margin:0 auto;position:relative;padding-top:64px}
+[data-theme=paper] .mapa::before{content:"";position:absolute;top:10px;left:50%;width:min(300px,70%);height:30px;transform:translateX(-50%);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 26'%3E%3Cg fill='none' stroke='%231c1915' stroke-linecap='round'%3E%3Cpath d='M131 13C150 13 160 5 175 6.5C187 7.7 187.5 19.5 178.5 18.6C172.4 18 172.6 11.4 178.6 12' stroke-width='1.2'/%3E%3Cpath d='M190 13H226' stroke-width='.8'/%3E%3Cpath d='M109 13C90 13 80 5 65 6.5C53 7.7 52.5 19.5 61.5 18.6C67.6 18 67.4 11.4 61.4 12' stroke-width='1.2'/%3E%3Cpath d='M50 13H14' stroke-width='.8'/%3E%3C/g%3E%3Cpath d='M120 6 125 13 120 20 115 13Z' fill='%23a3171b'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.8}
+[data-theme=paper] .mapa-cover .sheet{background:var(--sheet);border-radius:2px}
+[data-theme=paper] .mapa-info .kick{display:block;letter-spacing:.32em;color:var(--ink)}
+[data-theme=paper] .mapa-info h2{font-family:var(--display);font-style:italic;color:var(--accent);font-size:clamp(44px,6vw,74px)}
+[data-theme=paper] .mapa-p{font-style:italic}
+[data-theme=paper] .act{border-color:var(--ink);padding:13px 26px 13px 18px}
+[data-theme=paper] .act b{font-weight:400;text-transform:uppercase;letter-spacing:.16em;font-size:13px}
+[data-theme=paper] .act small{font-style:italic;font-size:13px}
+[data-theme=paper] .change{font-style:italic}
+
+/* --- program: fără linii groase, doar puncte și fleuroni --- */
+[data-theme=paper] .prog{max-width:960px}
+[data-theme=paper] .prog-h{flex-direction:column;align-items:center;gap:6px;border-bottom:0;padding-bottom:26px;text-align:center}
+[data-theme=paper] .prog-h h2{font-family:var(--display);font-style:italic;font-size:clamp(40px,5vw,60px);color:var(--ink)}
+[data-theme=paper] .prog-h h2::after{content:"";display:block;width:150px;height:18px;margin:10px auto 0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 18'%3E%3Cpath d='M10 9C40 9 50 2 75 9C100 16 110 9 140 9' fill='none' stroke='%23a3171b' stroke-width='1.1' stroke-linecap='round'/%3E%3Ccircle cx='75' cy='9' r='2.2' fill='%23a3171b'/%3E%3C/svg%3E") center/contain no-repeat}
+[data-theme=paper] .prog-n{font-style:italic;letter-spacing:.04em;text-transform:none;font-size:14px}
+[data-theme=paper] .row{border-bottom:0}
+[data-theme=paper] .r-main{padding:14px 0}
+[data-theme=paper] .r-no{color:var(--accent);font-family:var(--ui);font-size:16px;min-width:52px}
+[data-theme=paper] .r-no::before{content:"Nº ";font-size:.85em}
+[data-theme=paper] .r-t b{font-family:var(--ui);font-size:clamp(22px,2.4vw,28px)}
+[data-theme=paper] .r-t small{font-style:italic;font-size:14px}
+[data-theme=paper] a.r-main:hover .r-t b{color:var(--accent)}
+[data-theme=paper] .r-lead{height:2px;background-image:radial-gradient(circle,var(--ink) .8px,transparent 1.2px);background-size:7px 2px;background-repeat:repeat-x;opacity:.5}
+[data-theme=paper] .r-dur{font-family:var(--ui);color:var(--ink)}
+[data-theme=paper] .r-play{border-color:var(--ink)}
+[data-theme=paper] .stamp{display:inline-block;transform:rotate(-6deg);border:1.4px solid currentColor;border-radius:50%;padding:6px 12px;letter-spacing:.14em;font-size:10.5px;box-shadow:0 0 0 2px var(--bg),0 0 0 3px currentColor}
+[data-theme=paper] .r-soon{font-family:var(--ui)}
+[data-theme=paper] .foot{font-style:italic;justify-content:center;gap:24px}
+
+/* --- cititor --- */
+[data-theme=paper] .v-bar{border-bottom:0;box-shadow:0 10px 24px -18px rgba(40,30,10,.5)}
+[data-theme=paper] .v-title b{font-family:var(--display);font-style:italic}
+[data-theme=paper] .tab,[data-theme=paper] .tab-sel{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em}
+[data-theme=paper] .tab.on{border-color:var(--ink)}
+[data-theme=paper] .v-scroll{background:var(--grain),var(--v-bg)}
+[data-theme=paper] .v-pages{padding-top:34px}
+[data-theme=paper] .pdfpage{background:#fffdf7}
+[data-theme=paper] .pdfpage canvas{mix-blend-mode:multiply}
+[data-theme=paper] .zoom,[data-theme=paper] .v-play{border-color:var(--ink)}
+
+/* --- alegerea partidei --- */
+[data-theme=paper] .pick{background:var(--grain),var(--pick-bg)}
+[data-theme=paper] .pick-in{text-align:center}
+[data-theme=paper] .pick h2{font-style:italic;color:var(--accent)}
+[data-theme=paper] .pick-p{margin-left:auto;margin-right:auto;font-style:italic}
+[data-theme=paper] .pick-g{border-top:0;text-align:left;gap:0 28px}
+[data-theme=paper] .pick-g button,[data-theme=paper] .pick-g button:nth-child(odd),[data-theme=paper] .pick-g button:nth-child(even){border:0;padding:12px 4px;border-bottom:1px dotted var(--line-strong)}
+[data-theme=paper] .pk-n{color:var(--accent)}
+[data-theme=paper] .pk-t{font-family:var(--display);font-style:italic}
+@media (max-width:760px){[data-theme=paper] .mapa{padding-top:56px}[data-theme=paper] .tab,[data-theme=paper] .tab-sel{letter-spacing:.04em;font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){[data-theme=paper] .title-page::before{animation:none}}

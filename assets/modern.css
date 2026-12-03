@@ -1,0 +1,83 @@
+/* Tema „Modern” — deschisă, simplă, elegantă: off-white cald, cartele albe, un singur accent roșu de Crăciun */
+[data-theme=modern]{
+  --bg:#f6f5f1; --ink:#141414; --ink-2:#45443f; --mute:#8b877d; --line:#e7e4dc; --line-strong:#cfcac0;
+  --accent:#b3262d; --sheet:#fff; --sheet-shadow:0 1px 2px rgba(20,20,20,.06),0 20px 40px -22px rgba(20,20,20,.28);
+  --btn:#141414; --btn-ink:#fff; --btn-mute:rgba(255,255,255,.6);
+  --v-bg:#ecebe6; --v-bar:rgba(255,255,255,.92); --tab-on:#f1efe9; --page-shadow:0 1px 2px rgba(20,20,20,.06),0 18px 40px -22px rgba(20,20,20,.3);
+  --dock:#141414; --dock-ink:#fff; --dock-btn:#fff; --dock-btn-ink:#141414; --dock-track:rgba(255,255,255,.2);
+  --pick-bg:rgba(246,245,241,.98); --radius:12px; --leader:none;
+  --display:'Onest',system-ui,sans-serif; --ui:'Onest',system-ui,sans-serif; --label:'Onest',system-ui,sans-serif;
+}
+[data-theme=modern] body{background:var(--bg)}
+[data-theme=modern] .kick{letter-spacing:.14em;font-weight:500}
+[data-theme=modern] .mast-ed{letter-spacing:.08em;text-transform:none;font-size:13px}
+[data-theme=modern] .theme-sw{border-color:var(--line);background:#fff}
+[data-theme=modern] .theme-sw button.on{background:var(--ink);color:#fff}
+
+/* titlu: aliniat la stânga, mare, liniștit */
+[data-theme=modern] .title-page{max-width:1080px;text-align:left;padding:clamp(40px,8vw,110px) 0 clamp(28px,4vw,48px)}
+[data-theme=modern] .title-page .kick{color:var(--accent);display:flex;align-items:center;gap:10px}
+[data-theme=modern] .title-page .kick::before{content:"";width:28px;height:2px;background:var(--accent);border-radius:2px}
+[data-theme=modern] .title-page h1{font-weight:600;letter-spacing:-.045em;line-height:.92;font-size:clamp(56px,11vw,150px);margin-top:20px}
+[data-theme=modern] .title-page h1 span,[data-theme=modern] .title-page h1 em{display:inline}
+[data-theme=modern] .title-page h1 em{font-style:normal;font-weight:400;color:#b9b5ab}
+[data-theme=modern] .edline{display:inline-block;margin-top:28px;font-size:15px;font-weight:600;color:var(--ink)}
+[data-theme=modern] .forces{display:inline;margin:0 0 0 10px;font-size:15px;color:var(--mute)}
+[data-theme=modern] .forces::before{content:"— "}
+[data-theme=modern] .orn{display:none}
+
+/* mapa: cartelă albă */
+[data-theme=modern] .mapa{max-width:1080px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:0 1px 2px rgba(20,20,20,.04),0 30px 60px -40px rgba(20,20,20,.25);padding:clamp(24px,4vw,48px)}
+@media (min-width:761px){[data-theme=modern] .mapa{grid-template-columns:minmax(160px,240px) 1fr}}
+@media (max-width:1128px){[data-theme=modern] .mapa{margin-left:clamp(12px,4vw,48px);margin-right:clamp(12px,4vw,48px)}}
+[data-theme=modern] .mapa-cover .sheet{border-radius:4px}
+[data-theme=modern] .mapa-cover .sheet.s2,[data-theme=modern] .mapa-cover .sheet.s3{background:#f4f2ec}
+[data-theme=modern] .mapa-info .kick{color:var(--mute)}
+[data-theme=modern] .mapa-info h2{font-weight:600;letter-spacing:-.035em;font-size:clamp(40px,5.4vw,64px)}
+[data-theme=modern] .change{text-decoration:none;color:var(--accent);font-weight:500}
+[data-theme=modern] .act{background:#f6f5f1;border-color:transparent}
+[data-theme=modern] .act:hover{border-color:var(--line-strong)}
+[data-theme=modern] .act.primary{background:var(--btn)}
+
+/* program */
+[data-theme=modern] .prog-h{border-bottom:0;padding-bottom:18px}
+[data-theme=modern] .prog-h h2{font-weight:600;letter-spacing:-.035em}
+[data-theme=modern] .prog-n{text-transform:none;letter-spacing:0;font-size:14px}
+[data-theme=modern] .list{background:#fff;border:1px solid var(--line);border-radius:22px;padding:6px 18px}
+[data-theme=modern] .row{border-bottom:1px solid var(--line)}
+[data-theme=modern] .row:last-child{border-bottom:0}
+[data-theme=modern] .r-play{background:#f3f1ec;border-color:transparent}
+[data-theme=modern] .r-play:hover,[data-theme=modern] .r-play.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+[data-theme=modern] .r-no{font-size:14px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+[data-theme=modern] .r-t b{font-weight:500;letter-spacing:-.02em;font-size:clamp(19px,2vw,23px)}
+[data-theme=modern] a.r-main:hover .r-t b{color:var(--accent)}
+[data-theme=modern] .stamp{border:0;background:#fbe9ea;color:var(--accent);border-radius:99px;padding:3px 10px;font-weight:600;letter-spacing:.04em;text-transform:none;font-size:12px}
+[data-theme=modern] .r-soon{font-style:normal}
+
+/* cititor */
+[data-theme=modern] .v-bar{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+[data-theme=modern] .v-title b{font-weight:600;letter-spacing:-.02em}
+[data-theme=modern] .tab{border-radius:99px}
+[data-theme=modern] .tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+[data-theme=modern] .tab.on.mine::before{background:#fff}
+[data-theme=modern] .tab-sel{border-radius:99px}
+[data-theme=modern] .zoom{background:#fff;border-color:var(--line)}
+[data-theme=modern] .v-play{background:#fff;border-color:var(--line)}
+[data-theme=modern] .pdfpage{border-radius:3px;overflow:hidden}
+
+/* alegere */
+[data-theme=modern] .pick h2{font-weight:600;letter-spacing:-.04em}
+[data-theme=modern] .pick-g{border-top:0;gap:8px}
+[data-theme=modern] .pick-g button,[data-theme=modern] .pick-g button:nth-child(odd),[data-theme=modern] .pick-g button:nth-child(even){border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff}
+[data-theme=modern] .pick-g button:hover{border-color:var(--ink)}
+[data-theme=modern] .pick-g button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+[data-theme=modern] .pk-t{font-weight:500;letter-spacing:-.02em;font-size:20px}
+[data-theme=modern] .foot{color:var(--mute)}
+@media (max-width:760px){
+  [data-theme=modern] .title-page{padding-left:4px;padding-right:4px}
+  [data-theme=modern] .forces{display:block;margin:6px 0 0}
+  [data-theme=modern] .forces::before{content:none}
+  [data-theme=modern] .mapa{text-align:left}
+  [data-theme=modern] .mapa-cover{margin:0 auto}
+  [data-theme=modern] .list{padding:4px 14px}
+}
