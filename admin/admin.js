@@ -4,7 +4,7 @@
 'use strict';
 
 const WORKER = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('dev')
-  ? 'http://localhost:8787' : 'https://lumina-admin.WORKERS_SUBDOMAIN.workers.dev';
+  ? 'http://localhost:8787' : 'https://lumina-admin.beniaminsloboziansaibeli.workers.dev';
 const OWNER = 'beniaminsloboziansaibeli', REPO = 'lumina-partituri', BRANCH = 'main';
 const SESSION_KEY = 'lumina-admin-session';
 const MAX_FILE = 70 * 1024 * 1024;   // ~70 MB: codat base64 trebuie să încapă în 100 MB
