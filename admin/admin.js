@@ -26,7 +26,6 @@ let staged = new Map();    // cale → { sha, size, url }: fișiere urcate, înc
 let open = new Set();
 let pendingDelete = [];
 let dirty = false;
-const autoSlug = new WeakSet();
 
 /* ---------- Worker / GitHub ---------- */
 async function call(path, opts = {}) {
@@ -55,7 +54,7 @@ async function fetchHead() {
 
 /* ---------- conectare ---------- */
 function loginScreen(err) {
-  $('#state').textContent = ''; $('#save').hidden = true; $('#logout').hidden = true;
+  $('#state').textContent = ''; $('#savebar').hidden = true; $('#logout').hidden = true; $('#tabs').hidden = true; $('#build').innerHTML = '';
   $('#app').innerHTML = `<form class="login card" id="lf">
     <h2 style="margin-top:0">Intrare în admin</h2>
     <p class="hint" style="font-size:14px">Numele și parola le primești de la organizator.</p>
@@ -92,7 +91,7 @@ function setDirty(v = true) {
   dirty = v;
   $('#state').textContent = v ? 'modificări nesalvate' : 'totul e salvat';
   $('#state').className = 'state' + (v ? ' dirty' : '');
-  $('#save').disabled = !v;
+  $('#savebar').hidden = !v;
 }
 addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (dirty) save(); } });
@@ -118,8 +117,12 @@ function audioDuration(file) {
 }
 
 /* ---------- încărcare ---------- */
+let tab = 'program';       // fila deschisă
+let sel = null;            // piesa aleasă în program
+
 async function start(afterSave) {
-  $('#save').hidden = false; $('#logout').hidden = false; $('#logout').textContent = `Ieșire (${me.name})`;
+  $('#logout').hidden = false; $('#logout').textContent = `Ieșire · ${me.name}`;
+  $('#tabs').hidden = false; $('#tabs [data-tab=acces]').hidden = me.role !== 'owner';
   $('#app').innerHTML = '<p class="hint" style="margin-top:40px">Se încarcă de pe GitHub…</p>';
   try {
     const h = await fetchHead();
@@ -127,126 +130,203 @@ async function start(afterSave) {
     const prog = tree.find(f => f.path === 'content/program.json');
     if (!prog) throw new Error('Nu găsesc content/program.json în repository.');
     P = JSON.parse(b64ToText((await gh(`/git/blobs/${prog.sha}`)).content));
-    P.pieces.forEach(p => p.parts ??= {});
+    P.pieces.forEach(p => { p.parts ??= {}; splitCredits(p); });
     base = { commit: h.commit, programSha: prog.sha };
     staged.clear(); pendingDelete = [];
+    const keep = sel && P.pieces.find(p => p.slug === sel.slug);
+    sel = keep || P.pieces[0] || null;
     render(); setDirty(false); if (!afterSave) buildStatus();
   } catch (e) {
     if (e.silent) return;
-    $('#app').innerHTML = `<h2>Eroare</h2><div class="card">${esc(e.message)}</div>`;
+    $('#app').innerHTML = `<div class="card" style="margin-top:30px"><b>Eroare</b><p>${esc(e.message)}</p></div>`;
   }
+}
+
+/* ---------- autori ---------- */
+// câmpuri separate în program.json; „credits” (folosit de site) se compune din ele
+const ROLES = [
+  { k: 'composer', label: 'Compozitor', word: 'muzica', re: /^(muzica|muzică|music)\s+/i, ph: 'ex.: V. Gusakova' },
+  { k: 'lyricist', label: 'Textier', word: 'versuri', re: /^(versuri|versurile|text|cuvinte|cuvintele)\s+/i, ph: 'autorul versurilor' },
+  { k: 'translator', label: 'Traducere', word: 'traducere', re: /^(traducere|traducerea)\s+/i, ph: 'dacă textul e tradus' },
+  { k: 'arranger', label: 'Aranjor', word: 'aranjament', re: /^(aranjament|aranjamentul|arr\.?)\s+/i, ph: 'cine a făcut aranjamentul' },
+];
+function splitCredits(pc) {
+  if (ROLES.some(r => pc[r.k] !== undefined) || !pc.credits) return;
+  const parts = pc.credits.split(/\s*·\s*/), found = {};
+  for (const s of parts) { const r = ROLES.find(r => r.re.test(s)); if (!r) return; found[r.k] = s.replace(r.re, '').trim(); }
+  Object.assign(pc, found);   // doar dacă tot textul s-a putut împărți
+}
+function joinCredits(pc) {
+  const c = ROLES.filter(r => pc[r.k]).map(r => `${r.word} ${pc[r.k]}`).join(' · ');
+  if (c) pc.credits = c; else delete pc.credits;
 }
 
 /* ---------- randare ---------- */
 function render() {
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   const app = $('#app');
-  app.innerHTML = `
-    <h2>Concertul</h2>
-    <div class="card"><div class="grid">
-      <label class="f wide">Titlu<input type="text" data-g="title" value="${esc(P.title)}"></label>
-      <label class="f">Ediția<input type="text" data-g="edition" value="${esc(P.edition)}"></label>
-      <label class="f">Anul<input type="number" data-g="year" value="${esc(P.year)}"></label>
-      <label class="f">Subtitlu (ro)<input type="text" data-g="subtitle.ro" value="${esc(P.subtitle?.ro)}"></label>
-      <label class="f">Subtitlu (ru)<input type="text" data-g="subtitle.ru" value="${esc(P.subtitle?.ru)}"></label>
-    </div></div>
+  if (tab === 'program') {
+    app.innerHTML = `<div class="layout">
+      <aside class="side">
+        <div class="side-h"><span>Programul concertului</span><span class="hint" id="pcount"></span></div>
+        <ol class="plist" id="plist"></ol>
+        <button class="btn add" id="addPiece">+ Piesă nouă</button>
+        <p class="hint">Ordinea de aici e ordinea din concert, din mapă și din ZIP. Mută piesele cu ↑ ↓.</p>
+      </aside>
+      <section class="editor" id="editor"></section>
+    </div>`;
+    $('#addPiece').onclick = addPiece;
+    renderList(); renderEditor();
+  } else if (tab === 'concert') {
+    app.innerHTML = `<div class="narrow">
+      <div class="block"><h3>Concertul</h3><p class="hint">Apar pe prima pagină a site-ului și pe coperta mapelor.</p>
+      <div class="grid">
+        <label class="f wide">Titlu<input type="text" data-g="title" value="${esc(P.title)}"></label>
+        <label class="f">Ediția<input type="text" data-g="edition" value="${esc(P.edition)}"></label>
+        <label class="f">Anul<input type="number" data-g="year" value="${esc(P.year)}"></label>
+        <label class="f wide">Subtitlu în română<input type="text" data-g="subtitle.ro" value="${esc(P.subtitle?.ro)}"></label>
+        <label class="f wide">Subtitlu în rusă<input type="text" data-g="subtitle.ru" value="${esc(P.subtitle?.ru)}"></label>
+      </div></div></div>`;
+    app.querySelectorAll('[data-g]').forEach(inp => inp.addEventListener('input', () => {
+      const k = inp.dataset.g, v = inp.type === 'number' ? Number(inp.value) : inp.value;
+      if (k.includes('.')) { const [a, b] = k.split('.'); (P[a] ??= {})[b] = v; } else P[k] = v;
+      setDirty();
+    }));
+  } else if (tab === 'instr') {
+    app.innerHTML = `<div class="narrow"><div class="block" id="inst"></div></div>`; renderInstruments();
+  } else if (tab === 'acces') {
+    app.innerHTML = `<div class="narrow"><div class="block" id="people"></div></div>`; renderPeople();
+  }
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b || !P) return; tab = b.dataset.tab; render(); });
 
-    <h2>Programul <button class="btn small" id="addPiece">+ Piesă nouă</button></h2>
-    <div id="pieces"></div>
-    <p class="hint">Ordinea de aici e ordinea din concert, din mapă și din ZIP. Fișierele urcă pe GitHub imediat ce le tragi, dar apar pe site abia după „Salvează și publică” (sau ⌘S).</p>
-
-    <h2>Instrumente</h2>
-    <div class="card" id="inst"></div>
-
-    <h2>Publicare</h2>
-    <div class="card" id="publish"></div>
-    ${me.role === 'owner' ? '<h2>Persoane cu acces</h2><div class="card" id="people"></div>' : ''}`;
-
-  app.querySelectorAll('[data-g]').forEach(inp => inp.addEventListener('input', () => {
-    const k = inp.dataset.g, v = inp.type === 'number' ? Number(inp.value) : inp.value;
-    if (k.includes('.')) { const [a, b] = k.split('.'); (P[a] ??= {})[b] = v; } else P[k] = v;
-    setDirty();
-  }));
-  $('#addPiece').onclick = addPiece;
-  renderPieces(); renderInstruments(); renderPublish();
-  if (me.role === 'owner') renderPeople();
+function state(pc) {
+  if (pc.soon) return { cls: 'soon', txt: 'În curând' };
+  if (!pc.score || !pc.audio) return { cls: 'warn', txt: 'Incompletă' };
+  return { cls: 'ok', txt: 'Publicată' };
+}
+function partsCount(pc) {
+  const all = P.instruments.filter(i => i.fallback !== 'score');
+  return { have: all.filter(i => pc.parts?.[i.id]).length, all: all.length };
 }
 
-function pieceStatus(pc) {
-  if (pc.soon) return '<span class="tag">în curând</span>';
-  const miss = [];
-  if (!pc.score) miss.push('partitura');
-  if (!pc.audio) miss.push('audio');
-  return miss.length ? `<span class="tag missing">lipsește ${miss.join(', ')}</span>` : '<span class="tag live">publicată</span>';
+function renderList() {
+  const ol = $('#plist'); if (!ol) return;
+  $('#pcount').textContent = P.pieces.length === 1 ? '1 piesă' : `${P.pieces.length} piese`;
+  ol.innerHTML = P.pieces.map((pc, i) => {
+    const s = state(pc);
+    return `<li class="pitem${pc === sel ? ' on' : ''}" data-i="${i}">
+      <span class="pno">${i + 1}</span>
+      <span class="pmain"><b>${esc(pc.title || 'Fără titlu')}</b><small><i class="dot ${s.cls}"></i>${s.txt}${pc.dur ? ' · ' + esc(pc.dur) : ''}</small></span>
+      <span class="pmove"><button data-mv="-1" ${i === 0 ? 'disabled' : ''} title="Mai sus">↑</button><button data-mv="1" ${i === P.pieces.length - 1 ? 'disabled' : ''} title="Mai jos">↓</button></span>
+    </li>`;
+  }).join('');
+  ol.onclick = e => {
+    const li = e.target.closest('.pitem'); if (!li) return;
+    const i = +li.dataset.i, mv = e.target.closest('[data-mv]');
+    if (mv) { const j = i + +mv.dataset.mv;[P.pieces[i], P.pieces[j]] = [P.pieces[j], P.pieces[i]]; setDirty(); return renderList(); }
+    sel = P.pieces[i]; renderList(); renderEditor();
+    if (innerWidth < 900) $('#editor').scrollIntoView({ behavior: 'smooth' });
+  };
 }
 
-function renderPieces() {
-  const box = $('#pieces'); box.innerHTML = '';
-  P.pieces.forEach((pc, i) => {
-    const el = document.createElement('div');
-    el.className = 'piece' + (open.has(pc) ? ' open' : '') + (pc.soon ? ' soon' : '');
-    const nParts = Object.values(pc.parts || {}).filter(Boolean).length;
-    el.innerHTML = `
-      <div class="p-head">
-        <span class="chev">▸</span>
-        <span class="p-no">${i + 1}</span>
-        <span class="p-title"><b>${esc(pc.title)}</b><div class="meta">${esc(pc.credits || '')}${pc.dur ? ' · ' + esc(pc.dur) : ''}${nParts ? ` · ${nParts} partide` : ''}</div></span>
-        ${pieceStatus(pc)}
-        <span class="p-tools">
-          <button class="btn small ghost" data-a="up" title="Mută mai sus" ${i === 0 ? 'disabled' : ''}>↑</button>
-          <button class="btn small ghost" data-a="down" title="Mută mai jos" ${i === P.pieces.length - 1 ? 'disabled' : ''}>↓</button>
-          <button class="btn small ghost danger" data-a="del" title="Șterge piesa">✕</button>
-        </span>
-      </div>
-      <div class="p-body"></div>`;
-    el.querySelector('.p-head').addEventListener('click', e => {
-      const a = e.target.closest('[data-a]')?.dataset.a;
-      if (a === 'up' || a === 'down') { const j = a === 'up' ? i - 1 : i + 1;[P.pieces[i], P.pieces[j]] = [P.pieces[j], P.pieces[i]]; setDirty(); return renderPieces(); }
-      if (a === 'del') return delPiece(pc);
-      if (open.has(pc)) open.delete(pc); else open.add(pc);
-      renderPieces();
-    });
-    if (open.has(pc)) renderBody(pc, el.querySelector('.p-body'), el);
-    box.appendChild(el);
-  });
-}
-
-function renderBody(pc, body, card) {
-  const locked = hasFiles(pc);
-  body.innerHTML = `
-    <div class="grid">
-      <label class="f wide">Titlu<input type="text" data-k="title" value="${esc(pc.title)}"></label>
-      <label class="f wide">Autori (muzica · versuri · aranjament)<input type="text" data-k="credits" value="${esc(pc.credits)}"></label>
-      <label class="f">Identificator (în adresă)<input type="text" data-k="slug" value="${esc(pc.slug)}" ${locked ? 'disabled title="Are deja fișiere; nu se mai poate schimba."' : ''}></label>
-      <label class="f">Durata<input type="text" data-k="dur" value="${esc(pc.dur)}" placeholder="se completează din audio"></label>
-      <label class="f">Actualizată<input type="date" data-k="updated" value="${esc(pc.updated)}"></label>
-      <label class="f" style="justify-content:flex-end"><span class="check"><input type="checkbox" data-k="soon" ${pc.soon ? 'checked' : ''}> În curând (fără fișiere pe site)</span></label>
+function renderEditor() {
+  const box = $('#editor'); if (!box) return;
+  const pc = sel;
+  if (!pc) { box.innerHTML = '<div class="block empty-ed">Programul e gol. Adaugă prima piesă.</div>'; return; }
+  const s = state(pc), locked = hasFiles(pc), pcnt = partsCount(pc);
+  box.innerHTML = `
+    <div class="ed-head">
+      <div><span class="kick">Piesa ${P.pieces.indexOf(pc) + 1}</span><h2 id="edTitle">${esc(pc.title || 'Fără titlu')}</h2></div>
+      <button class="btn small ghost danger" id="delPiece">Șterge piesa</button>
     </div>
-    <div class="sect">Audio și partitura</div>
-    <div class="files" data-z="main"></div>
-    <div class="sect">Partidele</div>
-    <div class="files" data-z="parts"></div>
-    <p class="hint">Trage fișierul pe căsuță sau dă clic pe ea. Un fișier nou îl înlocuiește pe cel vechi. ✕ scoate fișierul de pe site. Corul și dirijorul primesc partitura generală dacă nu au partida lor.</p>`;
 
-  body.querySelectorAll('[data-k]').forEach(inp => inp.addEventListener(inp.type === 'checkbox' ? 'change' : 'input', () => {
-    const k = inp.dataset.k;
-    if (k === 'soon') { if (inp.checked) pc.soon = true; else delete pc.soon; setDirty(); return renderPieces(); }
-    let v = inp.value;
-    if (k === 'slug') { v = slugify(v); autoSlug.delete(pc); }
+    <div class="block">
+      <h3>Despre piesă</h3>
+      <div class="grid">
+        <label class="f wide">Titlu<input type="text" data-k="title" value="${esc(pc.title)}"></label>
+      </div>
+      <p class="hint meta-line" id="metaLine">${metaLine(pc, locked)}</p>
+      <div class="sub">Autori</div>
+      <div class="grid g2">
+        ${ROLES.map(r => `<label class="f">${r.label}<input type="text" data-a="${r.k}" value="${esc(pc[r.k])}" placeholder="${r.ph}"></label>`).join('')}
+      </div>
+      <p class="hint" id="credPrev">${creditsPreview(pc)}</p>
+    </div>
+
+    <div class="block">
+      <h3>Pe site</h3>
+      <div class="vis">
+        <label class="opt${!pc.soon ? ' on' : ''}"><input type="radio" name="vis" value="live" ${!pc.soon ? 'checked' : ''}><b>Publicată</b><small>Muzicienii văd partiturile și audio.</small></label>
+        <label class="opt${pc.soon ? ' on' : ''}"><input type="radio" name="vis" value="soon" ${pc.soon ? 'checked' : ''}><b>În curând</b><small>Apare doar titlul, fără fișiere.</small></label>
+      </div>
+      <ul class="check-list">
+        <li class="${pc.score ? 'ok' : 'no'}">Partitura generală</li>
+        <li class="${pc.audio ? 'ok' : 'no'}">Înregistrarea audio</li>
+        <li class="${pc.lyrics ? 'ok' : 'opt'}">Versuri <small>(opțional)</small></li>
+        <li class="${pcnt.have === pcnt.all ? 'ok' : pcnt.have ? 'part' : 'no'}">Partide: ${pcnt.have} din ${pcnt.all}</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <h3>Înregistrarea audio</h3>
+      <div class="files" data-z="audio"></div>
+    </div>
+
+    <div class="block">
+      <h3>Partitura generală și versuri</h3>
+      <div class="files" data-z="score"></div>
+    </div>
+
+    <div class="block">
+      <h3>Partidele <span class="hint">${pcnt.have} din ${pcnt.all} încărcate</span></h3>
+      <p class="hint">Corul și dirijorul primesc automat partitura generală, dacă nu au partida lor.</p>
+      <div class="files" data-z="parts"></div>
+    </div>
+    <p class="hint">Trage fișierul pe căsuță sau dă clic pe ea. Un fișier nou îl înlocuiește pe cel vechi. ✕ scoate fișierul de pe site. Fișierele urcă imediat, dar apar pe site abia după „Salvează și publică”.</p>`;
+
+  box.querySelectorAll('[data-k]').forEach(inp => inp.addEventListener('input', () => {
+    const k = inp.dataset.k, v = inp.value;
     if (v) pc[k] = v; else delete pc[k];
-    if (k === 'title' && autoSlug.has(pc) && !hasFiles(pc)) { pc.slug = slugify(v); body.querySelector('[data-k=slug]').value = pc.slug; }
-    if (k === 'title') card.querySelector('.p-title b').textContent = pc.title || '';
-    setDirty();
+    if (k === 'title') {
+      $('#edTitle').textContent = v || 'Fără titlu';
+      if (!hasFiles(pc)) pc.slug = uniqueSlug(pc, v);
+      $('#metaLine').innerHTML = metaLine(pc, hasFiles(pc));
+    }
+    setDirty(); renderList();
   }));
-  body.querySelector('[data-k=slug]')?.addEventListener('change', e => e.target.value = pc.slug);
+  box.querySelectorAll('[data-a]').forEach(inp => inp.addEventListener('input', () => {
+    const v = inp.value.trim(); if (v) pc[inp.dataset.a] = inp.value; else delete pc[inp.dataset.a];
+    joinCredits(pc); $('#credPrev').innerHTML = creditsPreview(pc); setDirty();
+  }));
+  box.querySelectorAll('input[name=vis]').forEach(r => r.addEventListener('change', () => {
+    if (r.value === 'soon') pc.soon = true; else delete pc.soon; setDirty(); renderList(); renderEditor();
+  }));
+  $('#delPiece').onclick = () => delPiece(pc);
 
-  const main = body.querySelector('[data-z=main]'), parts = body.querySelector('[data-z=parts]');
-  main.append(
-    drop(pc, { label: 'Înregistrarea audio', accept: 'audio/*', field: 'audio', def: ext => 'audio' + ext, audio: true }),
+  box.querySelector('[data-z=audio]').append(drop(pc, { label: 'Înregistrarea audio', accept: 'audio/*', field: 'audio', def: ext => 'audio' + ext, audio: true }));
+  box.querySelector('[data-z=score]').append(
     drop(pc, { label: 'Partitura generală', accept: '.pdf', field: 'score', def: () => 'Partitura_generala.pdf' }),
-    drop(pc, { label: 'Versuri', accept: '.pdf', field: 'lyrics', def: () => 'Versuri.pdf' }),
-  );
+    drop(pc, { label: 'Versuri', accept: '.pdf', field: 'lyrics', def: () => 'Versuri.pdf', note: 'opțional' }));
+  const parts = box.querySelector('[data-z=parts]');
   P.instruments.forEach(ins => parts.append(
-    drop(pc, { label: ins.ro, accept: '.pdf', part: ins.id, def: () => fileName(ins.ro) + '.pdf', note: ins.fallback === 'score' ? '→ partitura generală' : '' })));
+    drop(pc, { label: ins.ro, accept: '.pdf', part: ins.id, def: () => fileName(ins.ro) + '.pdf', note: ins.fallback === 'score' ? 'altfel primește partitura generală' : '' })));
+}
+// rândul cu informațiile automate: adresa, durata, data
+function metaLine(pc, locked) {
+  const bits = [`Adresă: <span class="prev">#p/${esc(pc.slug)}</span>${locked ? '' : ' (din titlu)'}`];
+  bits.push(pc.dur ? `Durata: <span class="prev">${esc(pc.dur)}</span>` : 'Durata: se ia din audio');
+  if (pc.updated) bits.push(`Actualizată: <span class="prev">${new Date(pc.updated + 'T12:00').toLocaleDateString('ro-RO')}</span>`);
+  return bits.join(' · ');
+}
+// identificatorul: titlul cu litere mici, fără diacritice, cuvintele legate prin cratimă
+function uniqueSlug(pc, title) {
+  const b = slugify(title || 'piesa'); let s = b, n = 2;
+  while (P.pieces.some(x => x !== pc && x.slug === s)) s = `${b}-${n++}`;
+  return s;
+}
+function creditsPreview(pc) {
+  return pc.credits ? `Pe site apare: <span class="prev">${esc(pc.credits)}</span>` : 'Completează autorii. Pe site vor apărea sub titlu, pe un singur rând.';
 }
 
 function drop(pc, o) {
@@ -258,7 +338,6 @@ function drop(pc, o) {
   const el = document.createElement('div');
   el.className = 'drop' + (o.audio ? ' audio' : '');
   const input = Object.assign(document.createElement('input'), { type: 'file', accept: o.accept, hidden: true });
-  const refreshHead = () => { const tag = el.closest('.piece')?.querySelector('.p-head .tag'); if (tag) tag.outerHTML = pieceStatus(pc); };
   const draw = () => {
     const name = get(), info = name && fileInfo(pc, name);
     el.classList.toggle('has', !!name);
@@ -268,7 +347,7 @@ function drop(pc, o) {
          <button class="x" title="Scoate de pe site">✕</button>${o.audio && info ? `<audio controls preload="none" src="${url}"></audio>` : ''}`
       : `<span class="empty">${o.note ? esc(o.note) + ' · ' : ''}trage aici sau dă clic</span>`);
     el.append(input);
-    el.querySelector('.x')?.addEventListener('click', e => { e.stopPropagation(); set(null); setDirty(); draw(); refreshHead(); });
+    el.querySelector('.x')?.addEventListener('click', e => { e.stopPropagation(); set(null); setDirty(); renderList(); renderEditor(); });
     el.querySelector('a')?.addEventListener('click', e => e.stopPropagation());
     el.querySelector('audio')?.addEventListener('click', e => e.stopPropagation());
   };
@@ -296,10 +375,9 @@ function drop(pc, o) {
       staged.set(path, { sha: blob.sha, size: file.size, url: URL.createObjectURL(file) });
       set(name); pc.updated = today();
       if (dur) pc.dur = dur;
-      autoSlug.delete(pc);
       setDirty();
       toast(`${o.label}: urcat${dur ? ` (${dur})` : ''}. Apasă „Salvează și publică” când termini.`);
-      renderPieces();
+      if (sel === pc) { renderList(); renderEditor(); }
     } catch (e) {
       toast(e.message, true); el.classList.remove('busy'); draw();
     }
@@ -316,32 +394,35 @@ function drop(pc, o) {
 function addPiece() {
   let n = P.pieces.length + 1, slug;
   do slug = 'piesa-noua-' + n++; while (P.pieces.some(p => p.slug === slug));
-  const pc = { slug, title: 'Piesă nouă', credits: '', soon: true, parts: {} };
-  autoSlug.add(pc);
-  P.pieces.push(pc); open.add(pc); setDirty(); renderPieces();
-  const inp = $('#pieces').lastElementChild.querySelector('[data-k=title]'); inp.focus(); inp.select();
+  const pc = { slug, title: 'Piesă nouă', soon: true, parts: {} };
+  pc.slug = uniqueSlug(pc, pc.title);
+  P.pieces.push(pc); sel = pc; setDirty(); renderList(); renderEditor();
+  const inp = $('#editor [data-k=title]'); inp.focus(); inp.select();
 }
 
 function delPiece(pc) {
   const f = filesOf(pc).length;
   if (!confirm(`Ștergi „${pc.title}”?${f ? `\n\nSe vor șterge și cele ${f} fișiere ale ei când salvezi. Rămân în istoricul GitHub, deci se pot recupera.` : ''}`)) return;
-  P.pieces.splice(P.pieces.indexOf(pc), 1); open.delete(pc);
+  const i = P.pieces.indexOf(pc);
+  P.pieces.splice(i, 1);
   if (f) pendingDelete.push(pc.slug);
-  setDirty(); renderPieces();
+  sel = P.pieces[Math.min(i, P.pieces.length - 1)] || null;
+  setDirty(); renderList(); renderEditor();
 }
 
 /* ---------- instrumente ---------- */
 function renderInstruments() {
-  const box = $('#inst');
-  box.innerHTML = `<table><thead><tr><th>Cod</th><th>Română</th><th>Rusă</th><th title="Dacă nu are partidă proprie, primește partitura generală">Partitura gen.</th><th></th></tr></thead><tbody></tbody></table>
-    <div style="margin-top:10px"><button class="btn small" id="addInst">+ Instrument</button>
-    <span class="hint" style="margin-left:10px">Codul apare în adrese. Nu-l schimba după ce ai trimis linkuri.</span></div>`;
+  const box = $('#inst'); if (!box) return;
+  box.innerHTML = `<h3>Instrumente</h3>
+    <p class="hint">Fiecare instrument are partida lui, mapa lui și ZIP-ul lui. Codul apare în adrese, așa că nu-l schimba după ce ai trimis linkuri.</p>
+    <table><thead><tr><th>Cod</th><th>Română</th><th>Rusă</th><th title="Dacă nu are partidă proprie, primește partitura generală">Primește partitura gen.</th><th></th></tr></thead><tbody></tbody></table>
+    <div style="margin-top:12px"><button class="btn small" id="addInst">+ Instrument</button></div>`;
   const tb = box.querySelector('tbody');
   P.instruments.forEach((ins, i) => {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td style="width:110px"><input type="text" data-i="id" value="${esc(ins.id)}"></td>
       <td><input type="text" data-i="ro" value="${esc(ins.ro)}"></td><td><input type="text" data-i="ru" value="${esc(ins.ru)}"></td>
-      <td style="width:110px;text-align:center"><input type="checkbox" data-i="fallback" ${ins.fallback === 'score' ? 'checked' : ''} style="accent-color:var(--accent)"></td>
+      <td style="width:150px;text-align:center"><input type="checkbox" data-i="fallback" ${ins.fallback === 'score' ? 'checked' : ''} style="accent-color:var(--accent)"></td>
       <td style="width:40px"><button class="btn small ghost danger" title="Șterge">✕</button></td>`;
     tr.querySelectorAll('[data-i]').forEach(inp => inp.addEventListener(inp.type === 'checkbox' ? 'change' : 'input', () => {
       const k = inp.dataset.i;
@@ -353,17 +434,17 @@ function renderInstruments() {
       } else ins[k] = inp.value;
       setDirty();
     }));
-    tr.querySelector('input[data-i=id]').addEventListener('change', e => { e.target.value = ins.id; renderPieces(); });
+    tr.querySelector('input[data-i=id]').addEventListener('change', e => { e.target.value = ins.id; });
     tr.querySelector('button').onclick = () => {
       const used = P.pieces.filter(p => p.parts?.[ins.id]).length;
       if (!confirm(`Ștergi instrumentul „${ins.ro}”?${used ? `\nPartidele lui din ${used} piese nu vor mai apărea pe site.` : ''}`)) return;
-      P.instruments.splice(i, 1); setDirty(); renderInstruments(); renderPieces();
+      P.instruments.splice(i, 1); setDirty(); renderInstruments();
     };
     tb.append(tr);
   });
   $('#addInst').onclick = () => {
     let n = 1; while (P.instruments.some(x => x.id === 'instr' + n)) n++;
-    P.instruments.push({ id: 'instr' + n, ro: 'Instrument nou', ru: '' }); setDirty(); renderInstruments(); renderPieces();
+    P.instruments.push({ id: 'instr' + n, ro: 'Instrument nou', ru: '' }); setDirty(); renderInstruments();
   };
 }
 
@@ -380,7 +461,7 @@ function validate() {
     if (slugs.has(p.slug)) throw new Error(`Două piese au identificatorul „${p.slug}”.`); slugs.add(p.slug);
     if (!p.title) throw new Error('O piesă nu are titlu.');
     if (p.soon) continue;
-    if (!p.score) throw new Error(`„${p.title}” nu are partitura generală. Urc-o sau bifează „în curând”.`);
+    if (!p.score) throw new Error(`„${p.title}” nu are partitura generală. Urc-o sau pune piesa pe „În curând”.`);
     const need = [p.score, p.lyrics, p.audio, ...Object.values(p.parts || {})].filter(Boolean);
     for (const f of need) if (!fileInfo(p, f)) throw new Error(`„${p.title}”: lipsește fișierul ${f}.`);
   }
@@ -400,47 +481,37 @@ async function save() {
       for (const f of head.tree) if (f.path.startsWith(`media/${slug}/`) && !staged.has(f.path)) entries.push({ path: f.path, mode: '100644', type: 'blob', sha: null });
     const headCommit = await gh(`/git/commits/${head.commit}`);
     const t = await gh('/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: headCommit.tree.sha, tree: entries }) });
-    const msg = $('#msg')?.value.trim() || 'Actualizare din admin';
+    const msg = $('#msg').value.trim() || 'Actualizare din admin';
     const c = await gh('/git/commits', { method: 'POST', body: JSON.stringify({ message: msg, tree: t.sha, parents: [head.commit] }) });
     await gh(`/git/refs/heads/${BRANCH}`, { method: 'PATCH', body: JSON.stringify({ sha: c.sha }) });
-    setDirty(false);
-    if ($('#msg')) $('#msg').value = '';
+    setDirty(false); $('#msg').value = '';
     toast('Publicat. Mapele se refac, iar site-ul se actualizează în câteva minute.');
     await start(true);   // reîncarcă starea de pe GitHub
     buildStatus(c.sha);
   } catch (e) {
     toast(e.message, true);
   } finally {
-    btn.textContent = 'Salvează și publică'; btn.disabled = !dirty;
+    btn.textContent = 'Salvează și publică'; btn.disabled = false;
   }
 }
 $('#save').onclick = save;
 
-function renderPublish() {
-  $('#publish').innerHTML = `
-    <ol class="steps"><li>Urcă fișierele și completează informațiile.</li>
-    <li>Scrie, dacă vrei, ce s-a schimbat, apoi apasă <b>Salvează și publică</b>.</li>
-    <li>GitHub reface mapele PDF și ZIP-urile, iar site-ul se actualizează în 2–4 minute.</li></ol>
-    <div class="pub"><input type="text" id="msg" placeholder="Ce s-a schimbat (ex.: Adăugat audio la Florile dalbe)"></div>
-    <div class="changes" id="build"></div>`;
-}
-
-// starea ultimei refaceri a mapelor (GitHub Actions); tace dacă tokenul nu are drept de citire
+// starea ultimei refaceri a mapelor (GitHub Actions)
 async function buildStatus(sha) {
   const box = () => $('#build');
-  const link = `<a href="https://github.com/${OWNER}/${REPO}/actions" target="_blank">vezi pe GitHub</a>`;
+  const link = `<a href="https://github.com/${OWNER}/${REPO}/actions" target="_blank">detalii</a>`;
   for (let i = 0; i < (sha ? 60 : 1); i++) {
     let run;
     try { run = (await gh(`/actions/workflows/build-downloads.yml/runs?per_page=1${sha ? `&head_sha=${sha}` : ''}`)).workflow_runs[0]; }
     catch { return; }
     if (!box()) return;
-    if (!run) { box().innerHTML = sha ? `<span class="status-run">Se așteaptă pornirea refacerii mapelor…</span>` : ''; }
-    else if (run.status !== 'completed') box().innerHTML = `<span class="status-run">Se refac mapele și ZIP-urile…</span> · ${link}`;
+    if (!run) { box().innerHTML = sha ? `<i class="dot warn"></i>Se așteaptă refacerea mapelor…` : ''; }
+    else if (run.status !== 'completed') box().innerHTML = `<i class="dot warn"></i>Se refac mapele și ZIP-urile… · ${link}`;
     else {
       const when = new Date(run.updated_at).toLocaleString('ro-RO', { dateStyle: 'short', timeStyle: 'short' });
       box().innerHTML = run.conclusion === 'success'
-        ? `<span class="status-ok">Mapele și ZIP-urile sunt la zi</span> (${when}). Site-ul online le arată în 1–2 minute. · ${link}`
-        : `<span class="status-bad">Refacerea mapelor a eșuat</span> (${when}) · ${link}`;
+        ? `<i class="dot ok"></i>Site-ul și mapele sunt la zi · ultima actualizare ${when} · ${link}`
+        : `<i class="dot bad"></i>Refacerea mapelor a eșuat (${when}) · ${link}`;
       return;
     }
     await sleep(5000);
@@ -452,14 +523,15 @@ async function renderPeople(shown) {
   const box = $('#people'); if (!box) return;
   let list = [];
   try { list = (await call('/people')).people; } catch (e) { if (!e.silent) box.innerHTML = `<span class="status-bad">${esc(e.message)}</span>`; return; }
-  box.innerHTML = `
-    <p class="hint" style="margin-top:0">Cine e pe listă poate urca fișiere și modifica programul. Parola se generează automat și se vede o singură dată. Trimite-o persoanei în privat, împreună cu linkul <a href="${location.href.split(/[?#]/)[0]}">${location.host}${location.pathname}</a>.</p>
-    ${shown ? `<div class="card" style="margin:10px 0;background:var(--panel-2)"><b>${esc(shown.name)}</b> · parola: <code style="font-size:16px;color:var(--accent);user-select:all">${esc(shown.password)}</code>
+  const link = location.href.split(/[?#]/)[0];
+  box.innerHTML = `<h3>Persoane cu acces</h3>
+    <p class="hint">Cine e pe listă poate urca fișiere și modifica programul. Parola se generează automat și se vede o singură dată. Trimite-o persoanei în privat, împreună cu linkul ${esc(location.host + location.pathname)}.</p>
+    <div class="pub"><input type="text" id="newName" placeholder="Numele persoanei (ex.: Maria)"><button class="btn primary" id="addPerson">Dă acces</button></div>
+    ${shown ? `<div class="shown"><b>${esc(shown.name)}</b> · parola: <code>${esc(shown.password)}</code>
       <button class="btn small" id="copyPw">Copiază mesajul</button><div class="hint">Nu o mai poți vedea după ce închizi pagina. Dacă se pierde, scoate persoana și adaug-o din nou.</div></div>` : ''}
-    <table><tbody>${list.length ? list.map(u => `<tr><td>${esc(u.name)}</td><td class="hint">adăugat ${esc(u.created || '')}</td><td style="width:40px"><button class="btn small ghost danger" data-del="${esc(u.name)}" title="Scoate accesul">✕</button></td></tr>`).join('') : '<tr><td class="hint">Încă nu ai dat acces nimănui.</td></tr>'}</tbody></table>
-    <div class="pub"><input type="text" id="newName" placeholder="Numele persoanei (ex.: Maria)"><button class="btn" id="addPerson">Dă acces</button></div>`;
+    <table style="margin-top:14px"><tbody>${list.length ? list.map(u => `<tr><td>${esc(u.name)}</td><td class="hint">adăugat ${esc(u.created || '')}</td><td style="width:40px"><button class="btn small ghost danger" data-del="${esc(u.name)}" title="Scoate accesul">✕</button></td></tr>`).join('') : '<tr><td class="hint">Încă nu ai dat acces nimănui.</td></tr>'}</tbody></table>`;
   $('#copyPw')?.addEventListener('click', () => {
-    navigator.clipboard.writeText(`Admin partituri „Lumina s-a arătat”: ${location.href.split(/[?#]/)[0]}\nNume: ${shown.name}\nParola: ${shown.password}`).then(() => toast('Copiat. Trimite-l în privat.'));
+    navigator.clipboard.writeText(`Admin partituri „Lumina s-a arătat”: ${link}\nNume: ${shown.name}\nParola: ${shown.password}`).then(() => toast('Copiat. Trimite-l în privat.'));
   });
   const add = async () => {
     const name = $('#newName').value.trim(); if (!name) return;
