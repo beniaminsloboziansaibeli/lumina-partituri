@@ -43,7 +43,7 @@ def cover(doc, prog, inst, items):
     for x, y in [(40, 40), (W - 40, 40), (40, H - 40), (W - 40, H - 40)]: diamond(p, x, y, 3)
     cx = W / 2
     text(p, cx, 120, prog['subtitle']['ro'].upper(), 'mono', 9, GREY, spacing=2.6)
-    text(p, cx, 138, f"EDIȚIA A {prog['edition']}-A · {prog['year']}", 'mono', 9, GREY, spacing=2.6)
+    text(p, cx, 138, f"EDIȚIA A {prog['edition']}-A · {prog.get('mapa_year', prog['year'])}", 'mono', 9, GREY, spacing=2.6)
     text(p, cx, 300, 'Lumina', 'reg', 64)
     text(p, cx, 370, 's-a arătat', 'it', 64)
     y = 410
@@ -97,7 +97,7 @@ def build():
             toc.append([1, pc['title'], start])
         for i in range(1, len(doc)): footer(doc[i], inst, i + 1)
         doc.set_toc(toc); doc.subset_fonts()
-        doc.set_metadata({'title': f"{prog['title']} — {inst['ro']}", 'author': prog['subtitle']['ro'] + ' ' + str(prog['year'])})
+        doc.set_metadata({'title': f"{prog['title']} — {inst['ro']}", 'author': prog['subtitle']['ro'] + ' ' + str(prog.get('mapa_year', prog['year']))})
         mapa = os.path.join(out, 'mapa.pdf'); doc.save(mapa, garbage=4, deflate=True)
         pages = len(doc)
 
