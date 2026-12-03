@@ -1,11 +1,13 @@
-// Admin online pentru „Lumina s-a arătat”. Lucrează direct cu repository-ul de pe GitHub
-// (API-ul GitHub + un token personal ținut doar în browserul tău). Mapele și ZIP-urile
-// le reface GitHub Action-ul .github/workflows/build-downloads.yml după fiecare salvare.
+// Admin online pentru „Lumina s-a arătat”. Vorbește cu GitHub prin Worker-ul Cloudflare din
+// lumina-site/worker/, care ține ascuns tokenul GitHub și dă acces cu nume și parolă.
+// Mapele și ZIP-urile le reface GitHub Action-ul .github/workflows/build-downloads.yml.
 'use strict';
 
+const WORKER = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('dev')
+  ? 'http://localhost:8787' : 'https://lumina-admin.WORKERS_SUBDOMAIN.workers.dev';
 const OWNER = 'beniaminsloboziansaibeli', REPO = 'lumina-partituri', BRANCH = 'main';
-const TOKEN_KEY = 'lumina-admin-token';
-const MAX_FILE = 95 * 1024 * 1024;   // limita API-ului GitHub pentru un fișier e 100 MB
+const SESSION_KEY = 'lumina-admin-session';
+const MAX_FILE = 70 * 1024 * 1024;   // ~70 MB: codat base64 trebuie să încapă în 100 MB
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -16,7 +18,7 @@ const slugify = s => ascii(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 const fileName = s => ascii(s).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'fisier';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-let token = localStorage.getItem(TOKEN_KEY) || '';
+let me = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');   // { token, name, role }
 let P = null;              // program.json în lucru
 let base = null;           // { commit, programSha }: versiunea de pe care am pornit
 let tree = [];             // fișierele din repository (cale, mărime, sha)
@@ -26,22 +28,21 @@ let pendingDelete = [];
 let dirty = false;
 const autoSlug = new WeakSet();
 
-/* ---------- GitHub ---------- */
-async function gh(path, opts = {}) {
-  const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path}`, {
-    ...opts,
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
-  });
+/* ---------- Worker / GitHub ---------- */
+async function call(path, opts = {}) {
+  let r;
+  try {
+    r = await fetch(WORKER + path, { ...opts, headers: { Authorization: `Bearer ${me?.token || ''}`, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  } catch { throw new Error('Nu mă pot conecta la server. Verifică internetul.'); }
   let j = null; try { j = await r.json(); } catch { }
+  if (r.status === 401 && path !== '/login') { me = null; localStorage.removeItem(SESSION_KEY); loginScreen(j?.error); throw Object.assign(new Error(j?.error || 'Intră din nou.'), { status: 401, silent: true }); }
   if (!r.ok) {
-    const msg = r.status === 401 ? 'Tokenul nu mai e valabil. Ieși și intră din nou cu un token nou.'
-      : r.status === 403 || r.status === 404 ? `GitHub refuză (${r.status}): tokenul nu are drept de scriere pe ${REPO}.`
-      : r.status === 409 || r.status === 422 ? `GitHub: ${j?.message || 'conflict'}`
-      : `GitHub ${r.status}: ${j?.message || ''}`;
+    const msg = j?.error || (r.status === 409 || r.status === 422 ? `GitHub: ${j?.message || 'conflict'}` : `Eroare ${r.status}: ${j?.message || ''}`);
     throw Object.assign(new Error(msg), { status: r.status });
   }
   return j;
 }
+const gh = (path, opts) => call('/gh' + path, opts);
 const b64ToText = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), c => c.charCodeAt(0)));
 const fileToB64 = file => new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => bad(fr.error); fr.readAsDataURL(file); });
 
@@ -55,32 +56,31 @@ async function fetchHead() {
 /* ---------- conectare ---------- */
 function loginScreen(err) {
   $('#state').textContent = ''; $('#save').hidden = true; $('#logout').hidden = true;
-  $('#app').innerHTML = `<div class="login card">
+  $('#app').innerHTML = `<form class="login card" id="lf">
     <h2 style="margin-top:0">Intrare în admin</h2>
-    <p class="hint" style="font-size:14px">Adminul salvează direct în repository-ul de pe GitHub, așa că are nevoie de un <b>token GitHub</b> cu drept de scriere. Tokenul rămâne doar în acest browser.</p>
-    <ol>
-      <li>Deschide <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nou</a>.</li>
-      <li>La <b>Repository access</b> alege <i>Only select repositories</i> → <code>${REPO}</code>.</li>
-      <li>La <b>Permissions → Repository</b> setează <code>Contents: Read and write</code> și <code>Actions: Read-only</code>.</li>
-      <li>Alege o dată de expirare (de ex. după concerte), generează tokenul și lipește-l mai jos.</li>
-    </ol>
-    <div class="pub"><input type="password" id="tok" placeholder="github_pat_…" autocomplete="off"><button class="btn primary" id="go">Intră</button></div>
+    <p class="hint" style="font-size:14px">Numele și parola le primești de la organizator.</p>
+    <div class="grid" style="grid-template-columns:1fr">
+      <label class="f">Numele tău<input type="text" id="ln" autocomplete="username" required value="${esc(localStorage.getItem('lumina-admin-name') || '')}"></label>
+      <label class="f">Parola<input type="password" id="lp" autocomplete="current-password" required></label>
+    </div>
+    <div class="pub"><button class="btn primary" id="go">Intră</button></div>
     ${err ? `<p class="status-bad" style="font-size:14px">${esc(err)}</p>` : ''}
-  </div>`;
-  const go = async () => {
-    const v = $('#tok').value.trim(); if (!v) return;
-    token = v;
+  </form>`;
+  $('#lf').onsubmit = async e => {
+    e.preventDefault();
+    const btn = $('#go'); btn.disabled = true; btn.textContent = 'Se verifică…';
     try {
-      const repo = await gh('');
-      if (!repo.permissions?.push) throw new Error(`Tokenul nu are drept de scriere pe ${REPO}.`);
-      localStorage.setItem(TOKEN_KEY, token); start();
-    } catch (e) { token = ''; loginScreen(e.message); }
+      const r = await call('/login', { method: 'POST', body: JSON.stringify({ name: $('#ln').value, password: $('#lp').value }) });
+      me = { token: r.token, name: r.name, role: r.role };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(me)); localStorage.setItem('lumina-admin-name', r.name);
+      start();
+    } catch (e) { loginScreen(e.message); }
   };
-  $('#go').onclick = go; $('#tok').onkeydown = e => e.key === 'Enter' && go(); $('#tok').focus();
+  ($('#ln').value ? $('#lp') : $('#ln')).focus();
 }
 $('#logout').onclick = () => {
   if (dirty && !confirm('Ai modificări nesalvate. Ieși oricum?')) return;
-  localStorage.removeItem(TOKEN_KEY); token = ''; dirty = false; staged.clear(); loginScreen();
+  localStorage.removeItem(SESSION_KEY); me = null; dirty = false; staged.clear(); loginScreen();
 };
 
 /* ---------- utilitare ---------- */
@@ -119,7 +119,7 @@ function audioDuration(file) {
 
 /* ---------- încărcare ---------- */
 async function start(afterSave) {
-  $('#save').hidden = false; $('#logout').hidden = false;
+  $('#save').hidden = false; $('#logout').hidden = false; $('#logout').textContent = `Ieșire (${me.name})`;
   $('#app').innerHTML = '<p class="hint" style="margin-top:40px">Se încarcă de pe GitHub…</p>';
   try {
     const h = await fetchHead();
@@ -132,7 +132,7 @@ async function start(afterSave) {
     staged.clear(); pendingDelete = [];
     render(); setDirty(false); if (!afterSave) buildStatus();
   } catch (e) {
-    if (e.status === 401) { localStorage.removeItem(TOKEN_KEY); return loginScreen(e.message); }
+    if (e.silent) return;
     $('#app').innerHTML = `<h2>Eroare</h2><div class="card">${esc(e.message)}</div>`;
   }
 }
@@ -158,7 +158,8 @@ function render() {
     <div class="card" id="inst"></div>
 
     <h2>Publicare</h2>
-    <div class="card" id="publish"></div>`;
+    <div class="card" id="publish"></div>
+    ${me.role === 'owner' ? '<h2>Persoane cu acces</h2><div class="card" id="people"></div>' : ''}`;
 
   app.querySelectorAll('[data-g]').forEach(inp => inp.addEventListener('input', () => {
     const k = inp.dataset.g, v = inp.type === 'number' ? Number(inp.value) : inp.value;
@@ -167,6 +168,7 @@ function render() {
   }));
   $('#addPiece').onclick = addPiece;
   renderPieces(); renderInstruments(); renderPublish();
+  if (me.role === 'owner') renderPeople();
 }
 
 function pieceStatus(pc) {
@@ -275,7 +277,7 @@ function drop(pc, o) {
     const ext = (file.name.match(/\.[^.]+$/) || [''])[0].toLowerCase();
     if (o.accept === '.pdf' && ext !== '.pdf') return toast('Aici merge doar PDF.', true);
     if (o.audio && !/^\.(mp3|m4a|ogg|wav|aac)$/.test(ext)) return toast('Format audio nesuportat (mp3, m4a, ogg, wav, aac).', true);
-    if (file.size > MAX_FILE) return toast(`Fișierul are ${kb(file.size)}. GitHub primește cel mult 95 MB. Pentru audio, folosește MP3.`, true);
+    if (file.size > MAX_FILE) return toast(`Fișierul are ${kb(file.size)}. Limita e 70 MB. Pentru audio, folosește MP3.`, true);
     if (ext === '.pdf') {
       const head = new TextDecoder().decode(await file.slice(0, 5).arrayBuffer());
       if (head !== '%PDF-') return toast('Fișierul nu pare a fi PDF.', true);
@@ -445,4 +447,30 @@ async function buildStatus(sha) {
   }
 }
 
-token ? start() : loginScreen();
+/* ---------- persoane cu acces (doar proprietarul) ---------- */
+async function renderPeople(shown) {
+  const box = $('#people'); if (!box) return;
+  let list = [];
+  try { list = (await call('/people')).people; } catch (e) { if (!e.silent) box.innerHTML = `<span class="status-bad">${esc(e.message)}</span>`; return; }
+  box.innerHTML = `
+    <p class="hint" style="margin-top:0">Cine e pe listă poate urca fișiere și modifica programul. Parola se generează automat și se vede o singură dată. Trimite-o persoanei în privat, împreună cu linkul <a href="${location.href.split(/[?#]/)[0]}">${location.host}${location.pathname}</a>.</p>
+    ${shown ? `<div class="card" style="margin:10px 0;background:var(--panel-2)"><b>${esc(shown.name)}</b> · parola: <code style="font-size:16px;color:var(--accent);user-select:all">${esc(shown.password)}</code>
+      <button class="btn small" id="copyPw">Copiază mesajul</button><div class="hint">Nu o mai poți vedea după ce închizi pagina. Dacă se pierde, scoate persoana și adaug-o din nou.</div></div>` : ''}
+    <table><tbody>${list.length ? list.map(u => `<tr><td>${esc(u.name)}</td><td class="hint">adăugat ${esc(u.created || '')}</td><td style="width:40px"><button class="btn small ghost danger" data-del="${esc(u.name)}" title="Scoate accesul">✕</button></td></tr>`).join('') : '<tr><td class="hint">Încă nu ai dat acces nimănui.</td></tr>'}</tbody></table>
+    <div class="pub"><input type="text" id="newName" placeholder="Numele persoanei (ex.: Maria)"><button class="btn" id="addPerson">Dă acces</button></div>`;
+  $('#copyPw')?.addEventListener('click', () => {
+    navigator.clipboard.writeText(`Admin partituri „Lumina s-a arătat”: ${location.href.split(/[?#]/)[0]}\nNume: ${shown.name}\nParola: ${shown.password}`).then(() => toast('Copiat. Trimite-l în privat.'));
+  });
+  const add = async () => {
+    const name = $('#newName').value.trim(); if (!name) return;
+    if (list.some(u => u.name.toLowerCase() === name.toLowerCase()) && !confirm(`${name} are deja acces. Generezi o parolă nouă? Cea veche nu va mai merge.`)) return;
+    try { renderPeople(await call('/people', { method: 'POST', body: JSON.stringify({ name }) })); } catch (e) { toast(e.message, true); }
+  };
+  $('#addPerson').onclick = add; $('#newName').onkeydown = e => e.key === 'Enter' && add();
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm(`Scoți accesul pentru ${b.dataset.del}? Va fi deconectat imediat.`)) return;
+    try { await call('/people', { method: 'DELETE', body: JSON.stringify({ name: b.dataset.del }) }); renderPeople(); toast('Acces scos.'); } catch (e) { toast(e.message, true); }
+  });
+}
+
+me ? start() : loginScreen();
