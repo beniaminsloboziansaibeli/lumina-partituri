@@ -10,8 +10,8 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
 
 let lang = LS.get('lang', 'ro');
 const qT = new URLSearchParams(location.search).get('t');
-let theme = qT || LS.get('theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'winter' : 'modern');
-if (!['paper', 'modern', 'winter'].includes(theme)) theme = 'modern';
+let theme = qT || LS.get('theme', 'winter');
+if (!['modern', 'winter'].includes(theme)) theme = 'winter';
 document.documentElement.dataset.theme = theme;
 let mine = LS.get('mine', null);
 const seen = LS.get('seen', {});
@@ -77,7 +77,7 @@ app.innerHTML = `
   <div class="mast-bar">
     <span class="mast-ed" data-k="ed"></span>
     <div class="bar-r">
-      <div class="theme-sw" role="group"><button data-th="paper">${ORN.quill}<span data-k="paper"></span></button><button data-th="modern">${ORN.dot}<span data-k="modern"></span></button><button data-th="winter">${ORN.snow}<span data-k="winter"></span></button></div>
+      <div class="theme-sw" role="group"><button data-th="modern">${ORN.dot}<span data-k="modern"></span></button><button data-th="winter">${ORN.snow}<span data-k="winter"></span></button></div>
       <div class="lang"><button data-l="ro">RO</button><button data-l="ru">RU</button></div>
     </div>
   </div>
@@ -381,7 +381,7 @@ addEventListener('hashchange', route);
 function applyTheme() {
   document.documentElement.dataset.theme = theme;
   document.querySelectorAll('.theme-sw button').forEach(b => b.classList.toggle('on', b.dataset.th === theme));
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', { winter: '#0d2a52', paper: '#f6f0e3', modern: '#f7f6f3' }[theme]);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', { winter: '#0d2a52', modern: '#f7f6f3' }[theme]);
   if (theme === 'winter') Winter.start(); else Winter.stop();
   const d = DL[mine]; if (d && $('#coverC')) {} // cover is theme-independent
 }
