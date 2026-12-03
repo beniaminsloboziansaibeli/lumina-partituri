@@ -2,21 +2,64 @@
   "title": "Lumina s-a arătat",
   "edition": "III",
   "year": 2027,
-  "subtitle": { "ro": "Caravana de Nașterea Domnului", "ru": "Караван Рождества Христова" },
-
+  "subtitle": {
+    "ro": "Caravana de Nașterea Domnului",
+    "ru": "Караван Рождества Христова"
+  },
   "instruments": [
-    { "id": "v1",    "ro": "Vioara I",   "ru": "Скрипка I" },
-    { "id": "v2",    "ro": "Vioara II",  "ru": "Скрипка II" },
-    { "id": "v3",    "ro": "Vioara III", "ru": "Скрипка III" },
-    { "id": "vc",    "ro": "Violoncel",  "ru": "Виолончель" },
-    { "id": "cb",    "ro": "Contrabas",  "ru": "Контрабас" },
-    { "id": "pian",  "ro": "Pian",       "ru": "Фортепиано" },
-    { "id": "flaut", "ro": "Flaut",      "ru": "Флейта" },
-    { "id": "perc",  "ro": "Percuție",   "ru": "Ударные" },
-    { "id": "cor",   "ro": "Cor",        "ru": "Хор", "fallback": "score" },
-    { "id": "dir",   "ro": "Dirijor",    "ru": "Дирижёр", "fallback": "score" }
+    {
+      "id": "v1",
+      "ro": "Vioara I",
+      "ru": "Скрипка I"
+    },
+    {
+      "id": "v2",
+      "ro": "Vioara II",
+      "ru": "Скрипка II"
+    },
+    {
+      "id": "v3",
+      "ro": "Vioara III",
+      "ru": "Скрипка III"
+    },
+    {
+      "id": "vc",
+      "ro": "Violoncel",
+      "ru": "Виолончель"
+    },
+    {
+      "id": "cb",
+      "ro": "Contrabas",
+      "ru": "Контрабас"
+    },
+    {
+      "id": "pian",
+      "ro": "Pian",
+      "ru": "Фортепиано"
+    },
+    {
+      "id": "flaut",
+      "ro": "Flaut",
+      "ru": "Флейта"
+    },
+    {
+      "id": "perc",
+      "ro": "Percuție",
+      "ru": "Ударные"
+    },
+    {
+      "id": "cor",
+      "ro": "Cor",
+      "ru": "Хор",
+      "fallback": "score"
+    },
+    {
+      "id": "dir",
+      "ro": "Dirijor",
+      "ru": "Дирижёр",
+      "fallback": "score"
+    }
   ],
-
   "pieces": [
     {
       "slug": "doarme-pruncul",
@@ -28,14 +71,39 @@
       "audio": "audio.mp3",
       "dur": "2:31",
       "parts": {
-        "v1": "Vioara_I.pdf", "v2": "Vioara_II.pdf", "v3": "Vioara_III.pdf",
-        "vc": "Violoncel.pdf", "cb": "Contrabas.pdf", "pian": "Pian.pdf",
-        "flaut": "Flaut.pdf", "perc": "Triunghi.pdf"
+        "v1": "Vioara_I.pdf",
+        "v2": "Vioara_II.pdf",
+        "v3": "Vioara_III.pdf",
+        "vc": "Violoncel.pdf",
+        "cb": "Contrabas.pdf",
+        "pian": "Pian.pdf",
+        "flaut": "Flaut.pdf",
+        "perc": "Triunghi.pdf"
       }
     },
-    { "slug": "piesa-2", "title": "O, ce veste minunată", "credits": "exemplu — lista reală vine", "soon": true },
-    { "slug": "piesa-3", "title": "Florile dalbe",        "credits": "exemplu — lista reală vine", "soon": true },
-    { "slug": "piesa-4", "title": "Steaua sus răsare",    "credits": "exemplu — lista reală vine", "soon": true },
-    { "slug": "piesa-5", "title": "Lumina s-a arătat",    "credits": "exemplu — lista reală vine", "soon": true }
+    {
+      "slug": "veniti-cu-credinta",
+      "title": "Veniți cu credință",
+      "credits": "exemplu — lista reală vine",
+      "soon": true
+    },
+    {
+      "slug": "piesa-3",
+      "title": "Florile dalbe",
+      "credits": "exemplu — lista reală vine",
+      "soon": true
+    },
+    {
+      "slug": "piesa-4",
+      "title": "Steaua sus răsare",
+      "credits": "exemplu — lista reală vine",
+      "soon": true
+    },
+    {
+      "slug": "piesa-5",
+      "title": "Lumina s-a arătat",
+      "credits": "exemplu — lista reală vine",
+      "soon": true
+    }
   ]
 }
