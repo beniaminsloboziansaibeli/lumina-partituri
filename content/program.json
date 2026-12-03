@@ -87,8 +87,10 @@
     {
       "slug": "veniti-cu-credinta",
       "title": "Veniți cu credință",
-      "credits": "exemplu — lista reală vine",
-      "soon": true
+      "soon": true,
+      "composer": "Joseph M. Martin",
+      "credits": "muzica Joseph M. Martin · aranjament Joseph M. Martin, B. Slobozian-Saibeli",
+      "arranger": "Joseph M. Martin, B. Slobozian-Saibeli"
     },
     {
       "slug": "piesa-3",
