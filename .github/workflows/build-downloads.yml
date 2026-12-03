@@ -1,0 +1,58 @@
+# Reface mapele PDF și ZIP-urile (downloads/) după fiecare schimbare de conținut.
+# Commit-urile care aduc deja downloads/ refăcut (publicare locală) sunt sărite.
+name: Mape și ZIP-uri
+
+on:
+  push:
+    branches: [main]
+    paths: ['content/program.json', 'media/**', 'tools/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-downloads
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verifică dacă e nevoie
+        id: need
+        run: |
+          before="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" = "push" ] && git cat-file -e "$before^{commit}" 2>/dev/null \
+             && git diff --name-only "$before" "${{ github.sha }}" | grep -q '^downloads/'; then
+            echo "Commit-ul aduce deja downloads/ refăcut; nu e nimic de făcut."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.need.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+
+      - name: Reface mapele
+        if: steps.need.outputs.run == 'true'
+        run: |
+          pip install --quiet pymupdf
+          python tools/build_downloads.py
+
+      - name: Commit
+        if: steps.need.outputs.run == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads content/downloads.json
+          if git diff --cached --quiet; then echo "Nimic nou."; exit 0; fi
+          git commit -m "Mape și ZIP-uri refăcute"
+          git pull --rebase origin main
+          git push
