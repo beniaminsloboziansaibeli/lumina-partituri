@@ -102,7 +102,7 @@
 [data-theme=winter] .kick{display:flex;align-items:center;gap:14px}
 [data-theme=winter] .kick::before{content:"";width:34px;height:1px;background:var(--accent)}
 [data-theme=winter] .title-page h1 span,[data-theme=winter] .title-page h1 em{display:inline;text-transform:none;letter-spacing:-.01em;margin:0}
-[data-theme=winter] .title-page h1 span{font-weight:300;font-size:clamp(50px,9vw,124px);color:#ffe6a6;text-shadow:0 0 18px rgba(255,205,110,.55),0 0 46px rgba(255,180,70,.32),0 0 90px rgba(255,170,60,.18)}
+[data-theme=winter] .title-page h1 span{font-weight:300;font-size:clamp(50px,9vw,124px);color:#fffaf1;text-shadow:0 0 26px rgba(255,236,200,.22)}
 [data-theme=winter] .title-page h1 em{font-weight:200;font-size:clamp(50px,9vw,124px);color:var(--accent);text-shadow:0 0 34px rgba(170,210,255,.45)}
 [data-theme=winter] .edline{display:inline-block;margin-top:34px;letter-spacing:.4em}
 [data-theme=winter] .forces{margin:10px 0 0;max-width:440px}
