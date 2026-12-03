@@ -105,7 +105,7 @@ app.innerHTML = `
 <div class="viewer" id="viewer" aria-hidden="true">
   <div class="v-bar">
     <a class="v-back" href="#" aria-label="back">${ICON.back}</a>
-    <div class="v-title"><b id="vTitle"></b><small id="vSub"></small></div>
+    <div class="v-title"><b id="vTitle"></b></div>
     <div class="v-tabs" id="vTabs"></div>
     <div class="v-tools">
       <div class="zoom"><button id="zOut" aria-label="zoom out">−</button><button id="zFit" class="z-val">100%</button><button id="zIn" aria-label="zoom in">+</button></div>
@@ -262,7 +262,6 @@ function openPiece(slug, partId) {
   V.slug = slug;
   seen[slug] = today(); LS.set('seen', seen);
   $('#vTitle').textContent = pc.title;
-  $('#vSub').textContent = `${String(pieceNo(pc)).padStart(2, '0')} · ${pc.credits || ''}`;
   const tabs = $('#vTabs'); tabs.innerHTML = '';
   parts.filter(p => !p.other).forEach(p => {
     const b = el('a', 'tab' + (p.id === part.id ? ' on' : '') + (p.mine ? ' mine' : ''), p.label); b.href = `#p/${slug}/${p.id}`; tabs.appendChild(b);
