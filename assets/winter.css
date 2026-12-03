@@ -6,7 +6,7 @@
   --v-bg:#020710; --v-bar:rgba(4,12,26,.94); --tab-on:rgba(160,200,255,.1); --page-shadow:0 30px 60px -24px rgba(0,0,0,.95),0 0 60px -20px rgba(150,195,255,.2);
   --dock:#e2eeff; --dock-ink:#04101f; --dock-btn:#04101f; --dock-btn-ink:#e2eeff; --dock-track:rgba(4,16,31,.16);
   --pick-bg:rgba(3,9,20,.96); --radius:10px; --leader:linear-gradient(90deg,transparent,rgba(170,205,255,.22),transparent);
-  --display:'Forum',Georgia,serif; --ui:'Onest',system-ui,sans-serif; --label:'Onest',system-ui,sans-serif;
+  --display:'Onest',system-ui,sans-serif; --ui:'Onest',system-ui,sans-serif; --label:'Onest',system-ui,sans-serif;
 }
 [data-theme=winter] body{background:linear-gradient(180deg,#0d2a52 0%,#071a37 22%,#041022 48%,#030a16 75%) fixed #030a16}
 [data-theme=winter] .snow{display:block}
@@ -62,3 +62,35 @@
 [data-theme=winter] .pick h2{text-transform:uppercase;letter-spacing:.04em}
 [data-theme=winter] .pick-in{background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(150,195,255,.12),transparent 70%);padding:24px}
 [data-theme=winter] .lang button,[data-theme=winter] .theme-sw button{color:var(--ink-2)}
+
+/* ── tipografie: Onest (ca tema Modern), subțire și aerisit ── */
+[data-theme=winter] body{font-weight:300;letter-spacing:.005em}
+[data-theme=winter] .title-page{padding-top:clamp(64px,10vw,140px)}
+[data-theme=winter] .title-page h1{text-transform:none;margin-top:34px;line-height:1}
+[data-theme=winter] .title-page h1 span,[data-theme=winter] .title-page h1 em{font-style:normal;text-transform:uppercase}
+[data-theme=winter] .title-page h1 em{margin-top:10px;display:block}
+[data-theme=winter] .kick{font-size:11px;font-weight:400;letter-spacing:.5em}
+[data-theme=winter] .edline{margin-top:40px;font-size:11px;font-weight:400;letter-spacing:.5em}
+[data-theme=winter] .forces{margin-top:16px;font-size:15px;font-weight:300;line-height:1.7;color:var(--ink-2)}
+[data-theme=winter] .orn{margin-top:36px}
+[data-theme=winter] .mapa{padding:clamp(36px,5vw,64px) clamp(20px,5vw,64px)}
+[data-theme=winter] .mapa-info h2,[data-theme=winter] .prog-h h2,[data-theme=winter] .pick h2{font-weight:200;text-transform:uppercase;letter-spacing:.12em}
+[data-theme=winter] .mapa-info h2{font-size:clamp(34px,4.6vw,54px);margin:16px 0 10px}
+[data-theme=winter] .mapa-p{font-weight:300;line-height:1.75;margin:22px 0 30px}
+[data-theme=winter] .acts{gap:12px}
+[data-theme=winter] .act b{font-weight:500;letter-spacing:.02em}
+[data-theme=winter] .act small{font-weight:300}
+[data-theme=winter] .prog{padding-top:clamp(56px,7vw,100px)}
+[data-theme=winter] .prog-h h2{font-size:clamp(26px,3.2vw,36px)}
+[data-theme=winter] .prog-h{padding-bottom:26px}
+[data-theme=winter] .r-main{padding:26px 0}
+[data-theme=winter] .r-t b{font-weight:300;letter-spacing:.02em;font-size:clamp(20px,2.2vw,25px)}
+[data-theme=winter] .r-t small{font-weight:300;margin-top:6px;letter-spacing:.01em}
+[data-theme=winter] .r-no{font-weight:200;font-size:20px;font-variant-numeric:lining-nums tabular-nums;opacity:.6}
+[data-theme=winter] .v-title b{font-weight:400;letter-spacing:.02em}
+[data-theme=winter] .pk-t{font-weight:300;letter-spacing:.02em}
+[data-theme=winter] .tab,[data-theme=winter] .tab-sel,[data-theme=winter] .v-play,[data-theme=winter] .theme-sw,[data-theme=winter] .lang{font-weight:400}
+
+[data-theme=winter]{--display:'Onest',system-ui,sans-serif;--ui:'Onest',system-ui,sans-serif;--label:'Onest',system-ui,sans-serif}
+[data-theme=winter] .title-page h1 span{font-weight:200;letter-spacing:.2em;margin-right:-.2em;font-size:clamp(42px,8.6vw,112px)}
+[data-theme=winter] .title-page h1 em{font-weight:300;letter-spacing:.32em;margin-right:-.32em;font-size:clamp(17px,2.8vw,33px);color:var(--accent)}
