@@ -19,7 +19,7 @@ const seen = LS.get('seen', {});
 /* ---------------- text ---------------- */
 const T = {
   ro: {
-    kick: 'Caravana de Crăciun', ed: `Ediția a ${P.edition}-a · ${P.year}`, folder: 'Mapa ta', change: 'schimbă partida',
+    kick: 'Caravana de Nașterea Domnului', ed: `Ediția a ${P.edition}-a · ${P.year}`, folder: 'Mapa ta', change: 'schimbă partida',
     folderP: 'Toate partiturile tale, în ordinea concertului — cu copertă și cuprins, gata de tipar sau de tabletă.',
     mapa: 'Mapa de concert', zip: 'Toate partiturile', pages: n => `${n} ${n === 1 ? 'pagină' : 'pagini'}`, pieces: n => `${n} ${n === 1 ? 'piesă' : 'piese'}`,
     program: 'Programul', soon: 'în curând', fresh: 'nou', upd: d => `actualizat ${d}`, mapaUpd: d => `Mapa a fost actualizată pe ${d}. Descarc-o din nou.`,
@@ -29,7 +29,7 @@ const T = {
     listen: 'Ascultă', page: 'pag.', paper: 'Retro', modern: 'Modern', winter: 'Iarnă', seal: `Ediția a ${P.edition}-a · ${P.year} · `, edline: `Ediția a ${P.edition}-a`, forces: 'pentru cor de copii, orchestră de cameră, flaut, pian și percuție',
   },
   ru: {
-    kick: 'Рождественский караван', ed: `${P.edition} издание · ${P.year}`, folder: 'Ваша папка', change: 'сменить партию',
+    kick: 'Караван Рождества Христова', ed: `${P.edition} издание · ${P.year}`, folder: 'Ваша папка', change: 'сменить партию',
     folderP: 'Все ваши ноты в порядке концерта — с обложкой и оглавлением, готовые для печати или планшета.',
     mapa: 'Концертная папка', zip: 'Все партии', pages: n => `${n} стр.`, pieces: n => `${n} произв.`,
     program: 'Программа', soon: 'скоро', fresh: 'новое', upd: d => `обновлено ${d}`, mapaUpd: d => `Папка обновлена ${d}. Скачайте заново.`,
