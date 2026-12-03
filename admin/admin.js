@@ -234,7 +234,7 @@ function renderEditor() {
   const box = $('#editor'); if (!box) return;
   const pc = sel;
   if (!pc) { box.innerHTML = '<div class="block empty-ed">Programul e gol. Adaugă prima piesă.</div>'; return; }
-  const s = state(pc), locked = hasFiles(pc), pcnt = partsCount(pc);
+  const s = state(pc), pcnt = partsCount(pc);
   box.innerHTML = `
     <div class="ed-head">
       <div><span class="kick">Piesa ${P.pieces.indexOf(pc) + 1}</span><h2 id="edTitle">${esc(pc.title || 'Fără titlu')}</h2></div>
@@ -246,7 +246,6 @@ function renderEditor() {
       <div class="grid">
         <label class="f wide">Titlu<input type="text" data-k="title" value="${esc(pc.title)}"></label>
       </div>
-      <p class="hint meta-line" id="metaLine">${metaLine(pc, locked)}</p>
       <div class="sub">Autori</div>
       <div class="grid g2">
         ${ROLES.map(r => `<label class="f">${r.label}<input type="text" data-a="${r.k}" value="${esc(pc[r.k])}" placeholder="${r.ph}"></label>`).join('')}
@@ -263,7 +262,7 @@ function renderEditor() {
       <ul class="check-list">
         <li class="${pc.score ? 'ok' : 'no'}">Partitura generală</li>
         <li class="${pc.audio ? 'ok' : 'no'}">Înregistrarea audio</li>
-        <li class="${pc.lyrics ? 'ok' : 'opt'}">Versuri <small>(opțional)</small></li>
+        <li class="${pc.lyrics ? 'ok' : 'optional'}">Versuri <small>(opțional)</small></li>
         <li class="${pcnt.have === pcnt.all ? 'ok' : pcnt.have ? 'part' : 'no'}">Partide: ${pcnt.have} din ${pcnt.all}</li>
       </ul>
     </div>
@@ -291,7 +290,6 @@ function renderEditor() {
     if (k === 'title') {
       $('#edTitle').textContent = v || 'Fără titlu';
       if (!hasFiles(pc)) pc.slug = uniqueSlug(pc, v);
-      $('#metaLine').innerHTML = metaLine(pc, hasFiles(pc));
     }
     setDirty(); renderList();
   }));
@@ -311,13 +309,6 @@ function renderEditor() {
   const parts = box.querySelector('[data-z=parts]');
   P.instruments.forEach(ins => parts.append(
     drop(pc, { label: ins.ro, accept: '.pdf', part: ins.id, def: () => fileName(ins.ro) + '.pdf', note: ins.fallback === 'score' ? 'altfel primește partitura generală' : '' })));
-}
-// rândul cu informațiile automate: adresa, durata, data
-function metaLine(pc, locked) {
-  const bits = [`Adresă: <span class="prev">#p/${esc(pc.slug)}</span>${locked ? '' : ' (din titlu)'}`];
-  bits.push(pc.dur ? `Durata: <span class="prev">${esc(pc.dur)}</span>` : 'Durata: se ia din audio');
-  if (pc.updated) bits.push(`Actualizată: <span class="prev">${new Date(pc.updated + 'T12:00').toLocaleDateString('ro-RO')}</span>`);
-  return bits.join(' · ');
 }
 // identificatorul: titlul cu litere mici, fără diacritice, cuvintele legate prin cratimă
 function uniqueSlug(pc, title) {
@@ -538,7 +529,7 @@ async function renderPeople(shown) {
     if (list.some(u => u.name.toLowerCase() === name.toLowerCase()) && !confirm(`${name} are deja acces. Generezi o parolă nouă? Cea veche nu va mai merge.`)) return;
     try { renderPeople(await call('/people', { method: 'POST', body: JSON.stringify({ name }) })); } catch (e) { toast(e.message, true); }
   };
-  $('#addPerson').onclick = add; $('#newName').onkeydown = e => e.key === 'Enter' && add();
+  $('#addPerson').onclick = add; $('#newName').onkeydown = e => { if (e.key === 'Enter') add(); };
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     if (!confirm(`Scoți accesul pentru ${b.dataset.del}? Va fi deconectat imediat.`)) return;
     try { await call('/people', { method: 'DELETE', body: JSON.stringify({ name: b.dataset.del }) }); renderPeople(); toast('Acces scos.'); } catch (e) { toast(e.message, true); }
