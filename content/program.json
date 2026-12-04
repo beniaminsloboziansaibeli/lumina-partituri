@@ -48,11 +48,6 @@
       "ru": "Флейта"
     },
     {
-      "id": "ob",
-      "ro": "Oboi",
-      "ru": "Гобой"
-    },
-    {
       "id": "perc",
       "ro": "Percuție",
       "ru": "Ударные"
@@ -202,8 +197,7 @@
         "va": "Viola.pdf",
         "vc": "Violoncel.pdf",
         "cb": "Contrabas.pdf",
-        "flaut": "Flaut.pdf",
-        "ob": "Oboi.pdf"
+        "flaut": "Flaut.pdf"
       },
       "composer": "V. Krivenkov",
       "lyricist": "L. Kamalova",
