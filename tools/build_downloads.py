@@ -73,27 +73,30 @@ def footer(page, inst, n):
 def build():
     prog = json.load(open(os.path.join(ROOT, 'content', 'program.json')))
     manifest = {}
+    names = {i['id']: i['ro'] for i in prog['instruments']}
     for inst in prog['instruments']:
+        if inst.get('hide'): continue  # partidele lui ajung în mapa instrumentului care le folosește („uses”)
         files = []
         for pc in prog['pieces']:
             if pc.get('soon'): continue
             base = os.path.join(ROOT, 'media', pc['slug'])
-            f = pc.get('parts', {}).get(inst['id'])
-            if not f and inst.get('fallback') == 'score': f = pc['score']
-            if not f: continue
-            extra = [pc['lyrics']] if inst['id'] == 'cor' and pc.get('lyrics') else []
-            files.append((pc, [os.path.join(base, f)] + [os.path.join(base, e) for e in extra]))
+            # (fișier, eticheta din ZIP)
+            got = [(pc['parts'][i], names.get(i, inst['ro'])) for i in inst.get('uses', [inst['id']]) if pc.get('parts', {}).get(i)]
+            if not got and inst.get('fallback') == 'score': got = [(pc['score'], inst['ro'])]
+            if not got: continue
+            if inst['id'] == 'cor' and pc.get('lyrics'): got.append((pc['lyrics'], 'versuri'))
+            files.append((pc, [(os.path.join(base, f), lab) for f, lab in got]))
         if not files: continue
         out = os.path.join(ROOT, 'downloads', inst['id']); os.makedirs(out, exist_ok=True)
 
         # --- Mapa PDF ---
         doc = fitz.open(); items = []; page_no = 2
         for pc, paths in files:
-            items.append((pc, page_no)); page_no += sum(len(fitz.open(p)) for p in paths)
+            items.append((pc, page_no)); page_no += sum(len(fitz.open(p)) for p, _ in paths)
         cover(doc, prog, inst, items)
         toc = [[1, 'Cuprins', 1]]
         for (pc, paths), (_, start) in zip(files, items):
-            for pth in paths: doc.insert_pdf(fitz.open(pth))
+            for pth, _ in paths: doc.insert_pdf(fitz.open(pth))
             toc.append([1, pc['title'], start])
         for i in range(1, len(doc)): footer(doc[i], inst, i + 1)
         doc.set_toc(toc); doc.subset_fonts()
@@ -107,8 +110,7 @@ def build():
         with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
             z.write(mapa, f'{folder}/00 Mapa de concert — {inst["ro"]}.pdf')
             for i, (pc, paths) in enumerate(files):
-                z.write(paths[0], f'{folder}/{i + 1:02d} {pc["title"]} — {inst["ro"]}.pdf')
-                for e in paths[1:]: z.write(e, f'{folder}/{i + 1:02d} {pc["title"]} — versuri.pdf')
+                for pth, lab in paths: z.write(pth, f'{folder}/{i + 1:02d} {pc["title"]} — {lab}.pdf')
         manifest[inst['id']] = {
             'mapa': {'url': f'downloads/{inst["id"]}/mapa.pdf', 'name': f"{prog['title']} — {inst['ro']}.pdf", 'size': os.path.getsize(mapa), 'pages': pages},
             'zip': {'url': f'downloads/{inst["id"]}/partituri.zip', 'name': f"{prog['title']} — {inst['ro']}.zip", 'size': os.path.getsize(zp), 'count': len(files)},

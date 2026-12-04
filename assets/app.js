@@ -42,6 +42,10 @@ const T = {
 const t = k => T[lang][k];
 const inst = id => P.instruments.find(i => i.id === id);
 const instName = id => { const i = inst(id); return i ? (i[lang] || i.ro) : ''; };
+// partidele pe care le primește un instrument: „uses” (ex. Viola primește Vioara III și Viola), altfel doar a lui
+const usesOf = id => (inst(id) || {}).uses || [id];
+// cine a ales un instrument ascuns („hide”) trece la instrumentul care îl folosește
+if (mine && (inst(mine) || {}).hide) { const to = P.instruments.find(i => !i.hide && usesOf(i.id).includes(mine)); mine = to ? to.id : null; LS.set('mine', mine); }
 const kb = b => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.round(b / 1024) + ' KB';
 const dateTxt = iso => { const d = new Date(iso + 'T12:00'); return `${d.getDate()} ${t('months')[d.getMonth()]}`; };
 const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
@@ -198,7 +202,7 @@ $('#list').addEventListener('click', e => { const b = e.target.closest('[data-pl
 /* ---------------- picker ---------------- */
 function openPick() {
   const g = $('#pickG'); g.innerHTML = '';
-  P.instruments.forEach((i, k) => {
+  P.instruments.filter(i => !i.hide).forEach((i, k) => {
     const b = el('button', i.id === mine ? 'on' : '', `<span class="pk-n">${String(k + 1).padStart(2, '0')}</span><span class="pk-t">${i[lang] || i.ro}</span>`);
     b.onclick = () => { mine = i.id; LS.set('mine', mine); closePick(); renderMapa(); if (V.slug) openPiece(V.slug); };
     g.appendChild(b);
@@ -248,11 +252,12 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 
 function partsOf(pc) {
   const list = [];
-  const my = pc.parts && pc.parts[mine];
-  if (my) list.push({ id: mine, label: instName(mine), file: my, mine: true });
-  list.push({ id: 'score', label: t('score'), file: pc.score, mine: !my && (inst(mine) || {}).fallback === 'score' });
+  const ids = mine ? usesOf(mine) : [];
+  const my = ids.filter(id => pc.parts && pc.parts[id]);
+  my.forEach(id => list.push({ id, label: instName(id), file: pc.parts[id], mine: true }));
+  list.push({ id: 'score', label: t('score'), file: pc.score, mine: !my.length && (inst(mine) || {}).fallback === 'score' });
   if (pc.lyrics) list.push({ id: 'lyrics', label: t('lyrics'), file: pc.lyrics });
-  Object.entries(pc.parts || {}).forEach(([id, f]) => { if (id !== mine) list.push({ id, label: instName(id), file: f, other: true }); });
+  Object.entries(pc.parts || {}).forEach(([id, f]) => { if (!ids.includes(id)) list.push({ id, label: instName(id), file: f, other: true }); });
   return list;
 }
 function openPiece(slug, partId) {

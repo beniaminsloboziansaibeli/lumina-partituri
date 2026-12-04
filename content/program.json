@@ -20,12 +20,17 @@
     {
       "id": "v3",
       "ro": "Vioara III",
-      "ru": "Скрипка III"
+      "ru": "Скрипка III",
+      "hide": true
     },
     {
       "id": "va",
       "ro": "Violă",
-      "ru": "Альт"
+      "ru": "Альт",
+      "uses": [
+        "v3",
+        "va"
+      ]
     },
     {
       "id": "vc",
