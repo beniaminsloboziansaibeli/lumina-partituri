@@ -3,97 +3,125 @@
   "mapa": {
    "url": "downloads/v1/mapa.pdf",
    "name": "Lumina s-a arătat — Vioara I.pdf",
-   "size": 110051,
-   "pages": 2
+   "size": 546341,
+   "pages": 11
   },
   "zip": {
    "url": "downloads/v1/partituri.zip",
    "name": "Lumina s-a arătat — Vioara I.zip",
-   "size": 128592,
-   "count": 1
+   "size": 937982,
+   "count": 8
   }
  },
  "v2": {
   "mapa": {
    "url": "downloads/v2/mapa.pdf",
    "name": "Lumina s-a arătat — Vioara II.pdf",
-   "size": 109683,
-   "pages": 2
+   "size": 543751,
+   "pages": 11
   },
   "zip": {
    "url": "downloads/v2/partituri.zip",
    "name": "Lumina s-a arătat — Vioara II.zip",
-   "size": 128193,
-   "count": 1
+   "size": 936737,
+   "count": 8
   }
  },
  "v3": {
   "mapa": {
    "url": "downloads/v3/mapa.pdf",
    "name": "Lumina s-a arătat — Vioara III.pdf",
-   "size": 109106,
-   "pages": 2
+   "size": 535514,
+   "pages": 11
   },
   "zip": {
    "url": "downloads/v3/partituri.zip",
    "name": "Lumina s-a arătat — Vioara III.zip",
-   "size": 127144,
-   "count": 1
+   "size": 919618,
+   "count": 8
+  }
+ },
+ "va": {
+  "mapa": {
+   "url": "downloads/va/mapa.pdf",
+   "name": "Lumina s-a arătat — Violă.pdf",
+   "size": 226445,
+   "pages": 4
+  },
+  "zip": {
+   "url": "downloads/va/partituri.zip",
+   "name": "Lumina s-a arătat — Violă.zip",
+   "size": 402593,
+   "count": 3
   }
  },
  "vc": {
   "mapa": {
    "url": "downloads/vc/mapa.pdf",
    "name": "Lumina s-a arătat — Violoncel.pdf",
-   "size": 111197,
-   "pages": 2
+   "size": 518283,
+   "pages": 10
   },
   "zip": {
    "url": "downloads/vc/partituri.zip",
    "name": "Lumina s-a arătat — Violoncel.zip",
-   "size": 131073,
-   "count": 1
+   "size": 885593,
+   "count": 8
   }
  },
  "cb": {
   "mapa": {
    "url": "downloads/cb/mapa.pdf",
    "name": "Lumina s-a arătat — Contrabas.pdf",
-   "size": 109178,
-   "pages": 2
+   "size": 481154,
+   "pages": 10
   },
   "zip": {
    "url": "downloads/cb/partituri.zip",
    "name": "Lumina s-a arătat — Contrabas.zip",
-   "size": 127177,
-   "count": 1
+   "size": 810882,
+   "count": 8
   }
  },
  "pian": {
   "mapa": {
    "url": "downloads/pian/mapa.pdf",
    "name": "Lumina s-a arătat — Pian.pdf",
-   "size": 126879,
-   "pages": 3
+   "size": 567865,
+   "pages": 11
   },
   "zip": {
    "url": "downloads/pian/partituri.zip",
    "name": "Lumina s-a arătat — Pian.zip",
-   "size": 160940,
-   "count": 1
+   "size": 1047533,
+   "count": 5
   }
  },
  "flaut": {
   "mapa": {
    "url": "downloads/flaut/mapa.pdf",
    "name": "Lumina s-a arătat — Flaut.pdf",
-   "size": 113336,
-   "pages": 2
+   "size": 239718,
+   "pages": 5
   },
   "zip": {
    "url": "downloads/flaut/partituri.zip",
    "name": "Lumina s-a arătat — Flaut.zip",
-   "size": 135092,
+   "size": 346581,
+   "count": 3
+  }
+ },
+ "ob": {
+  "mapa": {
+   "url": "downloads/ob/mapa.pdf",
+   "name": "Lumina s-a arătat — Oboi.pdf",
+   "size": 101460,
+   "pages": 2
+  },
+  "zip": {
+   "url": "downloads/ob/partituri.zip",
+   "name": "Lumina s-a arătat — Oboi.zip",
+   "size": 117054,
    "count": 1
   }
  },
@@ -107,7 +135,7 @@
   "zip": {
    "url": "downloads/perc/partituri.zip",
    "name": "Lumina s-a arătat — Percuție.zip",
-   "size": 122514,
+   "size": 122515,
    "count": 1
   }
  },
@@ -115,28 +143,28 @@
   "mapa": {
    "url": "downloads/cor/mapa.pdf",
    "name": "Lumina s-a arătat — Cor.pdf",
-   "size": 202156,
-   "pages": 9
+   "size": 4159367,
+   "pages": 49
   },
   "zip": {
    "url": "downloads/cor/partituri.zip",
    "name": "Lumina s-a arătat — Cor.zip",
-   "size": 309319,
-   "count": 1
+   "size": 8002551,
+   "count": 8
   }
  },
  "dir": {
   "mapa": {
    "url": "downloads/dir/mapa.pdf",
    "name": "Lumina s-a arătat — Dirijor.pdf",
-   "size": 191001,
-   "pages": 8
+   "size": 4148749,
+   "pages": 48
   },
   "zip": {
    "url": "downloads/dir/partituri.zip",
    "name": "Lumina s-a arătat — Dirijor.zip",
-   "size": 279884,
-   "count": 1
+   "size": 7973066,
+   "count": 8
   }
  }
 }

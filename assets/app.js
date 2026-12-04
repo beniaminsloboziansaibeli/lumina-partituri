@@ -180,7 +180,7 @@ function renderList() {
     const li = el('li', 'row' + (pc.soon ? ' soon' : ''));
     const no = String(i + 1).padStart(2, '0');
     li.innerHTML = `
-      ${pc.soon ? '<span class="r-play ghost"></span>' : `<button class="r-play" data-play="${pc.slug}" aria-label="${t('listen')}">${ICON.play}</button>`}
+      ${pc.soon || !pc.audio ? '<span class="r-play ghost"></span>' : `<button class="r-play" data-play="${pc.slug}" aria-label="${t('listen')}">${ICON.play}</button>`}
       <${pc.soon ? 'div' : `a href="#p/${pc.slug}"`} class="r-main">
         <span class="r-no">${no}</span>
         <span class="r-t"><b>${pc.title}</b><small>${pc.credits || ''}</small></span>
@@ -262,6 +262,7 @@ function openPiece(slug, partId) {
   V.slug = slug;
   seen[slug] = today(); LS.set('seen', seen);
   $('#vTitle').textContent = pc.title;
+  $('#vPlay').style.visibility = pc.audio ? '' : 'hidden';
   const tabs = $('#vTabs'); tabs.innerHTML = '';
   parts.filter(p => !p.other).forEach(p => {
     const b = el('a', 'tab' + (p.id === part.id ? ' on' : '') + (p.mine ? ' mine' : ''), p.label); b.href = `#p/${slug}/${p.id}`; tabs.appendChild(b);
