@@ -229,14 +229,6 @@
       "arranger": "A. Slănină"
     },
     {
-      "slug": "veniti-cu-credinta",
-      "title": "Veniți cu credință",
-      "soon": true,
-      "composer": "Joseph M. Martin",
-      "credits": "muzica Joseph M. Martin · aranjament Joseph M. Martin, B. Slobozian-Saibeli",
-      "arranger": "Joseph M. Martin, B. Slobozian-Saibeli"
-    },
-    {
       "slug": "immortal-invisible",
       "parts": {
         "v1": "Vioara_I.pdf",
@@ -250,6 +242,30 @@
       "credits": "aranjament Paul Thompson",
       "score": "Partitura_generala.pdf",
       "updated": "2026-12-04"
+    },
+    {
+      "slug": "veniti-cu-credinta",
+      "title": "Veniți cu credință",
+      "soon": true,
+      "composer": "Joseph M. Martin",
+      "credits": "muzica Joseph M. Martin · aranjament Joseph M. Martin, B. Slobozian-Saibeli",
+      "arranger": "Joseph M. Martin, B. Slobozian-Saibeli"
+    },
+    {
+      "slug": "the-love-of-god",
+      "title": "The Love of God",
+      "parts": {
+        "v1": "Vioara_I.pdf",
+        "v2": "Vioara_II.pdf",
+        "va": "Viola.pdf",
+        "vc": "Violoncel.pdf",
+        "dir": "Dirijor.pdf"
+      },
+      "composer": "F. M. Lehman",
+      "credits": "muzica F. M. Lehman · aranjament Lim Ho",
+      "arranger": "Lim Ho",
+      "updated": "2026-12-04",
+      "score": "Partitura_generala.pdf"
     }
   ]
 }
