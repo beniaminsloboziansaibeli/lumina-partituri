@@ -50,6 +50,9 @@ const kb = b => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB'
 const dateTxt = iso => { const d = new Date(iso + 'T12:00'); return `${d.getDate()} ${t('months')[d.getMonth()]}`; };
 const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
 const media = (pc, f) => `media/${pc.slug}/${f}`;
+/* contor anonim: descărcări și ascultări (fără cookie-uri) */
+const HIT_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787/hit' : 'https://lumina-admin.beniaminsloboziansaibeli.workers.dev/hit';
+const hit = (t, s = '', p = '') => { try { const b = JSON.stringify({ t, s, p }); navigator.sendBeacon ? navigator.sendBeacon(HIT_URL, b) : fetch(HIT_URL, { method: 'POST', body: b, keepalive: true }); } catch (_) {} };
 const ICON = {
   play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.2 13.5 8l-9 5.8z" fill="currentColor"/></svg>',
   pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" fill="currentColor"/></svg>',
@@ -151,13 +154,13 @@ function renderMapa() {
       <button class="change" id="change">${t('change')}</button>
       <p class="mapa-p">${t('folderP')}</p>
       <div class="acts">
-        <a class="act primary" href="${d.mapa.url}" download="${d.mapa.name}" data-got>${ICON.dl}<span><b>${t('mapa')}</b><small>PDF · ${t('pages')(d.mapa.pages)} · ${kb(d.mapa.size)}</small></span></a>
-        <a class="act" href="${d.zip.url}" download="${d.zip.name}" data-got>${ICON.dl}<span><b>${t('zip')}</b><small>ZIP · ${t('pieces')(d.zip.count)} · ${kb(d.zip.size)}</small></span></a>
+        <a class="act primary" href="${d.mapa.url}" download="${d.mapa.name}" data-got="mapa">${ICON.dl}<span><b>${t('mapa')}</b><small>PDF · ${t('pages')(d.mapa.pages)} · ${kb(d.mapa.size)}</small></span></a>
+        <a class="act" href="${d.zip.url}" download="${d.zip.name}" data-got="zip">${ICON.dl}<span><b>${t('zip')}</b><small>ZIP · ${t('pieces')(d.zip.count)} · ${kb(d.zip.size)}</small></span></a>
       </div>
       ${note}
     </div>`;
   $('#change').onclick = openPick;
-  box.querySelectorAll('[data-got]').forEach(a => a.addEventListener('click', () => { LS.set('mapa:' + mine, today()); setTimeout(renderMapa, 400); }));
+  box.querySelectorAll('[data-got]').forEach(a => a.addEventListener('click', () => { hit(a.dataset.got, '', mine); LS.set('mapa:' + mine, today()); setTimeout(renderMapa, 400); }));
   thumb(d.mapa.url, $('#coverC'));
 }
 async function thumb(url, canvas) {
@@ -212,11 +215,12 @@ function openPick() {
 function closePick() { $('#pick').classList.remove('open'); $('#pick').setAttribute('aria-hidden', 'true'); }
 $('#pick').addEventListener('click', e => { if (e.target.id === 'pick' && mine) closePick(); });
 
+$('#vDl').addEventListener('click', e => hit('pdf', e.currentTarget.dataset.s, e.currentTarget.dataset.p));
 /* ---------------- audio ---------------- */
 const audio = $('#audio'); let playing = null;
 function togglePlay(slug) {
   const pc = P.pieces.find(p => p.slug === slug); if (!pc || !pc.audio) return;
-  if (playing !== slug) { audio.src = media(pc, pc.audio); playing = slug; $('#dTitle').textContent = pc.title; }
+  if (playing !== slug) { audio.src = media(pc, pc.audio); playing = slug; $('#dTitle').textContent = pc.title; hit('audio', slug); }
   if (audio.paused) audio.play().catch(() => {}); else audio.pause();
   $('#dock').classList.add('on'); $('#dock').setAttribute('aria-hidden', 'false'); document.body.classList.add('docked');
 }
@@ -280,6 +284,7 @@ function openPiece(slug, partId) {
     tabs.appendChild(s);
   }
   const dl = $('#vDl'); dl.href = media(pc, part.file);
+  dl.dataset.s = slug; dl.dataset.p = part.id;
   dl.download = `${String(pieceNo(pc)).padStart(2, '0')} ${pc.title} — ${part.label}.pdf`;
   $('#viewer').classList.add('open'); $('#viewer').setAttribute('aria-hidden', 'false'); document.body.classList.add('viewing');
   if (V.part !== slug + '/' + part.id) { V.part = slug + '/' + part.id; loadPdf(media(pc, part.file)); }

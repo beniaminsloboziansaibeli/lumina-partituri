@@ -194,6 +194,8 @@ function render() {
     }));
   } else if (tab === 'instr') {
     app.innerHTML = `<div class="narrow"><div class="block" id="inst"></div></div>`; renderInstruments();
+  } else if (tab === 'stats') {
+    app.innerHTML = `<div class="narrow"><div class="block" id="stats"><p class="hint">Se încarcă…</p></div></div>`; renderStats();
   } else if (tab === 'acces') {
     app.innerHTML = `<div class="narrow"><div class="block" id="people"></div></div>`; renderPeople();
   }
@@ -507,6 +509,36 @@ async function buildStatus(sha) {
     }
     await sleep(5000);
   }
+}
+
+/* ---------- statistici: descărcări și ascultări ---------- */
+async function renderStats() {
+  const box = $('#stats'); if (!box) return;
+  let rows;
+  try { rows = (await call('/stats')).rows; } catch (e) { if (!e.silent) box.innerHTML = `<span class="status-bad">${esc(e.message)}</span>`; return; }
+  const pad = n => String(n).padStart(2, '0');
+  const local = h => new Date(h + ':00:00Z');
+  const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const sel = $('#stFrom')?.value || `${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-${pad(d0.getDate())}T00:00`;
+  const from = new Date(sel);
+  const R = rows.filter(r => local(r.h) >= from);
+  const title = s => P.pieces.find(p => p.slug === s)?.title || s || '—';
+  const inst = id => P.instruments.find(i => i.id === id)?.ro || id || '—';
+  const sum = f => R.filter(f).reduce((a, r) => a + r.n, 0);
+  const T = { pdf: 'Partide PDF', mapa: 'Mape', zip: 'ZIP-uri', audio: 'Ascultări audio' };
+  const group = (t, key, name) => {
+    const m = {}; R.filter(r => r.t === t).forEach(r => { const k = key(r); m[k] = (m[k] || 0) + r.n; });
+    const e = Object.entries(m).sort((a, b) => b[1] - a[1]);
+    return e.length ? e.map(([k, n]) => `<tr><td>${esc(name(k))}</td><td style="text-align:right">${n}</td></tr>`).join('') : '<tr><td class="hint">nimic</td></tr>';
+  };
+  box.innerHTML = `<h3>Descărcări și ascultări</h3>
+    <p class="hint">Numărătoarea a început când a fost pus contorul. Se numără apăsările pe „descarcă” și prima pornire a fiecărei piese, fără să se știe cine. Datele se păstrează ${120} de zile.</p>
+    <div class="pub"><label class="hint">De la</label><input type="datetime-local" id="stFrom" value="${sel}"><button class="btn" id="stReload">Reîncarcă</button></div>
+    <table style="margin-top:14px"><tbody>${Object.entries(T).map(([t, l]) => `<tr><td><b>${l}</b></td><td style="text-align:right"><b>${sum(r => r.t === t)}</b></td></tr>`).join('')}</tbody></table>
+    <h3 style="margin-top:22px">Ascultări pe piese</h3><table><tbody>${group('audio', r => r.s, title)}</tbody></table>
+    <h3 style="margin-top:22px">Partide PDF descărcate</h3><table><tbody>${group('pdf', r => r.s + '|' + r.p, k => { const [s, p] = k.split('|'); return `${title(s)} — ${inst(p)}`; })}</tbody></table>
+    <h3 style="margin-top:22px">Mape și ZIP-uri pe instrument</h3><table><tbody>${group('mapa', r => r.p, k => 'Mapă · ' + inst(k))}${group('zip', r => r.p, k => 'ZIP · ' + inst(k))}</tbody></table>`;
+  $('#stFrom').onchange = renderStats; $('#stReload').onclick = renderStats;
 }
 
 /* ---------- persoane cu acces (doar proprietarul) ---------- */
