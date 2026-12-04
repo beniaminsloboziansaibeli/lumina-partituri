@@ -95,7 +95,7 @@
       "slug": "doarme-pruncul",
       "title": "Doarme Pruncul",
       "credits": "muzica V. Gusakova · traducere S. Izbaș · aranjament B. Slobozian-Saibeli",
-      "updated": "2026-12-03",
+      "updated": "2026-12-04",
       "score": "Partitura_generala.pdf",
       "lyrics": "Versuri.pdf",
       "audio": "audio.mp3",
@@ -103,12 +103,12 @@
       "parts": {
         "v1": "Vioara_I.pdf",
         "v2": "Vioara_II.pdf",
-        "v3": "Vioara_III.pdf",
         "vc": "Violoncel.pdf",
         "cb": "Contrabas.pdf",
         "pian": "Pian.pdf",
         "flaut": "Flaut.pdf",
-        "perc": "Triunghi.pdf"
+        "perc": "Triunghi.pdf",
+        "va": "Viola.pdf"
       },
       "composer": "V. Gusakova",
       "translator": "S. Izbaș",
