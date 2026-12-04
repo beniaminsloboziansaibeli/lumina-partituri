@@ -235,21 +235,14 @@
         "flaut": "Flaut.pdf",
         "v2": "Vioara_II.pdf",
         "va": "Viola.pdf",
-        "vc": "Violoncel.pdf"
+        "vc": "Violoncel.pdf",
+        "dir": "Dirijor.pdf"
       },
       "title": "Immortal Invisible",
       "arranger": "Paul Thompson",
       "credits": "aranjament Paul Thompson",
       "score": "Partitura_generala.pdf",
       "updated": "2026-12-04"
-    },
-    {
-      "slug": "veniti-cu-credinta",
-      "title": "Veniți cu credință",
-      "soon": true,
-      "composer": "Joseph M. Martin",
-      "credits": "muzica Joseph M. Martin · aranjament Joseph M. Martin, B. Slobozian-Saibeli",
-      "arranger": "Joseph M. Martin, B. Slobozian-Saibeli"
     },
     {
       "slug": "the-love-of-god",
@@ -266,6 +259,14 @@
       "arranger": "Lim Ho",
       "updated": "2026-12-04",
       "score": "Partitura_generala.pdf"
+    },
+    {
+      "slug": "veniti-cu-credinta",
+      "title": "Veniți cu credință",
+      "soon": true,
+      "composer": "Joseph M. Martin",
+      "credits": "muzica Joseph M. Martin · aranjament Joseph M. Martin, B. Slobozian-Saibeli",
+      "arranger": "Joseph M. Martin, B. Slobozian-Saibeli"
     }
   ]
 }
