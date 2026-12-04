@@ -242,7 +242,9 @@
       "arranger": "Paul Thompson",
       "credits": "aranjament Paul Thompson",
       "score": "Partitura_generala.pdf",
-      "updated": "2026-12-04"
+      "updated": "2026-12-04",
+      "audio": "audio.mp3",
+      "dur": "2:28"
     },
     {
       "slug": "the-love-of-god",
