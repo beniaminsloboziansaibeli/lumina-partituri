@@ -61,13 +61,15 @@
       "id": "cor",
       "ro": "Cor",
       "ru": "Хор",
-      "fallback": "score"
+      "fallback": "score",
+      "hide": true
     },
     {
       "id": "dir",
       "ro": "Dirijor",
       "ru": "Дирижёр",
-      "fallback": "score"
+      "fallback": "score",
+      "cover": false
     }
   ],
   "pieces": [

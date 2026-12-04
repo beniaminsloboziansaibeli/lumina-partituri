@@ -20,7 +20,7 @@ const seen = LS.get('seen', {});
 const T = {
   ro: {
     kick: 'Caravana de Nașterea Domnului', ed: `Ediția a ${P.edition}-a · ${P.year}`, folder: 'Mapa ta', change: 'schimbă partida',
-    folderP: 'Toate partiturile tale, în ordinea concertului — cu copertă și cuprins, gata de tipar sau de tabletă.',
+    folderP: 'Toate partiturile tale, în ordinea concertului, gata de tipar sau de tabletă.',
     mapa: 'Mapa de concert', zip: 'Toate partiturile', pages: n => `${n} ${n === 1 ? 'pagină' : 'pagini'}`, pieces: n => `${n} ${n === 1 ? 'piesă' : 'piese'}`,
     program: 'Programul', soon: 'în curând', fresh: 'nou', upd: d => `actualizat ${d}`, mapaUpd: d => `Mapa a fost actualizată pe ${d}. Descarc-o din nou.`,
     pickK: 'Bine ai venit', pickQ: 'La ce cânți?', pickP: 'Alegi o singură dată. Site-ul îți pregătește mapa cu partitura ta, iar la fiecare piesă se deschide direct partea ta.',
@@ -30,7 +30,7 @@ const T = {
   },
   ru: {
     kick: 'Караван Рождества Христова', ed: `${P.edition} издание · ${P.year}`, folder: 'Ваша папка', change: 'сменить партию',
-    folderP: 'Все ваши ноты в порядке концерта — с обложкой и оглавлением, готовые для печати или планшета.',
+    folderP: 'Все ваши ноты в порядке концерта, готовые для печати или планшета.',
     mapa: 'Концертная папка', zip: 'Все партии', pages: n => `${n} стр.`, pieces: n => `${n} произв.`,
     program: 'Программа', soon: 'скоро', fresh: 'новое', upd: d => `обновлено ${d}`, mapaUpd: d => `Папка обновлена ${d}. Скачайте заново.`,
     pickK: 'Добро пожаловать', pickQ: 'На чём вы играете?', pickP: 'Выбираете один раз. Сайт подготовит папку с вашими нотами, а в каждом произведении сразу откроется ваша партия.',

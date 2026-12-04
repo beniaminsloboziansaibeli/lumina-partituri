@@ -1,6 +1,6 @@
 """
 Generează, pentru fiecare instrument din content/program.json:
-  downloads/<id>/mapa.pdf   — Mapa de concert: copertă cu cuprins + toate părțile, în ordinea concertului
+  downloads/<id>/mapa.pdf   — Mapa de concert: copertă (fără, dacă instrumentul are "cover": false) + toate părțile, în ordinea concertului
   downloads/<id>/partituri.zip — părțile numerotate: „01 Doarme Pruncul — Viola.pdf” …
 și content/downloads.json (mărimi, pagini) pentru site.
 
@@ -33,7 +33,7 @@ def text(page, x, y, s, font='reg', size=12, color=INK, align='c', spacing=0):
 def diamond(page, x, y, r=3.2, color=INK):
     page.draw_polyline([(x, y - r), (x + r, y), (x, y + r), (x - r, y), (x, y - r)], color=color, fill=color, width=0)
 
-def cover(doc, prog, inst, items):
+def cover(doc, prog, inst):
     W, H = 595, 842
     p = doc.new_page(width=W, height=H)
     for k, v in F.items(): p.insert_font(fontname=k, fontfile=v)
@@ -44,25 +44,14 @@ def cover(doc, prog, inst, items):
     cx = W / 2
     text(p, cx, 120, prog['subtitle']['ro'].upper(), 'mono', 9, GREY, spacing=2.6)
     text(p, cx, 138, f"EDIȚIA A {prog['edition']}-A · {prog['year']}", 'mono', 9, GREY, spacing=2.6)
-    text(p, cx, 300, 'Lumina', 'reg', 64)
-    text(p, cx, 370, 's-a arătat', 'it', 64)
-    y = 410
+    text(p, cx, 340, 'Lumina', 'reg', 64)
+    text(p, cx, 410, 's-a arătat', 'it', 64)
+    y = 450
     p.draw_line((cx - 120, y), (cx - 12, y), color=INK, width=.5); p.draw_line((cx + 12, y), (cx + 120, y), color=INK, width=.5)
     diamond(p, cx, y, 4, RED); diamond(p, cx - 126, y, 1.8); diamond(p, cx + 126, y, 1.8)
-    text(p, cx, 500, 'PARTIDA', 'mono', 9, GREY, spacing=3)
-    text(p, cx, 540, inst['ro'], 'it', 34, RED)
-    # contents
-    y0 = 610
-    text(p, cx, y0, 'CUPRINS', 'mono', 9, GREY, spacing=3)
-    y = y0 + 30; lx, rx = 130, W - 130
-    for i, (piece, page_no) in enumerate(items):
-        text(p, lx, y, f'{i + 1}.', 'reg', 12, GREY, align='l')
-        tw = text(p, lx + 22, y, piece['title'], 'reg', 13, align='l')
-        nw = text(p, rx, y, str(page_no), 'reg', 12, align='r')
-        x = lx + 22 + tw + 8
-        while x < rx - nw - 8: p.draw_circle((x, y - 3), .45, color=GREY, fill=GREY); x += 5
-        y += 20
-    text(p, cx, H - 58, 'pentru uzul intern al ansamblului', 'it', 9, GREY)
+    text(p, cx, 580, 'PARTIDA', 'mono', 9, GREY, spacing=3)
+    text(p, cx, 622, inst['ro'], 'it', 34, RED)
+    text(p, cx, H - 64, 'pentru uzul intern al ansamblului', 'it', 9, GREY)
 
 def footer(page, inst, n):
     W, H = page.rect.width, page.rect.height
@@ -90,15 +79,13 @@ def build():
         out = os.path.join(ROOT, 'downloads', inst['id']); os.makedirs(out, exist_ok=True)
 
         # --- Mapa PDF ---
-        doc = fitz.open(); items = []; page_no = 2
+        doc = fitz.open(); toc = []
+        has_cover = inst.get('cover', True)
+        if has_cover: cover(doc, prog, inst); toc.append([1, 'Copertă', 1])
         for pc, paths in files:
-            items.append((pc, page_no)); page_no += sum(len(fitz.open(p)) for p, _ in paths)
-        cover(doc, prog, inst, items)
-        toc = [[1, 'Cuprins', 1]]
-        for (pc, paths), (_, start) in zip(files, items):
+            toc.append([1, pc['title'], len(doc) + 1])  # semne de carte în PDF, pentru navigare
             for pth, _ in paths: doc.insert_pdf(fitz.open(pth))
-            toc.append([1, pc['title'], start])
-        for i in range(1, len(doc)): footer(doc[i], inst, i + 1)
+        for i in range(1 if has_cover else 0, len(doc)): footer(doc[i], inst, i + 1)
         doc.set_toc(toc); doc.subset_fonts()
         doc.set_metadata({'title': f"{prog['title']} — {inst['ro']}", 'author': prog['subtitle']['ro'] + ' ' + str(prog['year'])})
         mapa = os.path.join(out, 'mapa.pdf'); doc.save(mapa, garbage=4, deflate=True)
