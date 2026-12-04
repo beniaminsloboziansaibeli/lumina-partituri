@@ -267,10 +267,21 @@
     {
       "slug": "veniti-cu-credinta",
       "title": "Veniți cu credință",
-      "soon": true,
       "composer": "Joseph M. Martin",
-      "credits": "muzica Joseph M. Martin · aranjament Joseph M. Martin",
-      "arranger": "Joseph M. Martin"
+      "credits": "muzica Joseph M. Martin · aranjament B. Slobozian-Saibeli",
+      "arranger": "B. Slobozian-Saibeli",
+      "updated": "2026-12-05",
+      "score": "Partitura_generala.pdf",
+      "audio": "audio.mp3",
+      "dur": "3:14",
+      "parts": {
+        "v1": "Vioara_I.pdf",
+        "v2": "Vioara_II.pdf",
+        "va": "Viola.pdf",
+        "vc": "Violoncel.pdf",
+        "cb": "Contrabas.pdf",
+        "pian": "Pian.pdf"
+      }
     }
   ]
 }
