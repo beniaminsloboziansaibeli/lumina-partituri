@@ -68,8 +68,7 @@
       "id": "dir",
       "ro": "Dirijor",
       "ru": "Дирижёр",
-      "fallback": "score",
-      "cover": false
+      "fallback": "score"
     }
   ],
   "pieces": [
