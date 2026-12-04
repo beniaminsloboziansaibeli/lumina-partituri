@@ -151,6 +151,25 @@
       "arranger": "A. Slănină"
     },
     {
+      "slug": "suntem-magii-din-rasarit",
+      "title": "Suntem magii din Răsărit",
+      "credits": "muzica J. H. Hopkins · aranjament A. Slănină",
+      "updated": "2026-12-04",
+      "score": "Partitura_generala.pdf",
+      "audio": "audio.mp3",
+      "dur": "3:07",
+      "parts": {
+        "v1": "Vioara_I.pdf",
+        "v2": "Vioara_II.pdf",
+        "v3": "Vioara_III.pdf",
+        "vc": "Violoncel.pdf",
+        "cb": "Contrabas.pdf",
+        "flaut": "Flaut.pdf"
+      },
+      "composer": "J. H. Hopkins",
+      "arranger": "A. Slănină"
+    },
+    {
       "slug": "in-grajd-intr-o-iesle",
       "title": "În grajd, într-o iesle",
       "credits": "muzica M. Konțevici · versuri V. Kuzmenkov · aranjament V. Gusakova, M. Konțevici",
@@ -208,25 +227,6 @@
       "composer": "V. Krivenkov",
       "lyricist": "L. Kamalova",
       "arranger": "R. A. Nichols"
-    },
-    {
-      "slug": "suntem-magii-din-rasarit",
-      "title": "Suntem magii din Răsărit",
-      "credits": "muzica J. H. Hopkins · aranjament A. Slănină",
-      "updated": "2026-12-04",
-      "score": "Partitura_generala.pdf",
-      "audio": "audio.mp3",
-      "dur": "3:07",
-      "parts": {
-        "v1": "Vioara_I.pdf",
-        "v2": "Vioara_II.pdf",
-        "v3": "Vioara_III.pdf",
-        "vc": "Violoncel.pdf",
-        "cb": "Contrabas.pdf",
-        "flaut": "Flaut.pdf"
-      },
-      "composer": "J. H. Hopkins",
-      "arranger": "A. Slănină"
     },
     {
       "slug": "immortal-invisible",
