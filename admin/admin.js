@@ -525,9 +525,9 @@ async function renderStats() {
   const title = s => P.pieces.find(p => p.slug === s)?.title || s || '—';
   const inst = id => P.instruments.find(i => i.id === id)?.ro || id || '—';
   const sum = f => R.filter(f).reduce((a, r) => a + r.n, 0);
-  const T = { pdf: 'Partide PDF', mapa: 'Mape', zip: 'ZIP-uri', audio: 'Ascultări audio' };
+  const T = { pick: 'Alegeri de partidă', pdf: 'Partide PDF', mapa: 'Mape', zip: 'ZIP-uri', audio: 'Ascultări audio' };
   const group = (t, key, name) => {
-    const m = {}; R.filter(r => r.t === t).forEach(r => { const k = key(r); m[k] = (m[k] || 0) + r.n; });
+    const m = {}; R.filter(r => t === '*' || r.t === t).forEach(r => { const k = key(r); m[k] = (m[k] || 0) + r.n; });
     const e = Object.entries(m).sort((a, b) => b[1] - a[1]);
     return e.length ? e.map(([k, n]) => `<tr><td>${esc(name(k))}</td><td style="text-align:right">${n}</td></tr>`).join('') : '<tr><td class="hint">nimic</td></tr>';
   };
@@ -535,6 +535,9 @@ async function renderStats() {
     <p class="hint">Numărătoarea a început când a fost pus contorul. Se numără apăsările pe „descarcă” și prima pornire a fiecărei piese, fără să se știe cine. Datele se păstrează ${120} de zile.</p>
     <div class="pub"><label class="hint">De la</label><input type="datetime-local" id="stFrom" value="${sel}"><button class="btn" id="stReload">Reîncarcă</button></div>
     <table style="margin-top:14px"><tbody>${Object.entries(T).map(([t, l]) => `<tr><td><b>${l}</b></td><td style="text-align:right"><b>${sum(r => r.t === t)}</b></td></tr>`).join('')}</tbody></table>
+    <h3 style="margin-top:22px">Alegeri de partidă</h3><table><tbody>${group('pick', r => r.p, inst)}</tbody></table>
+    <h3 style="margin-top:22px">Activitate pe partida aleasă</h3><p class="hint">Toate descărcările și ascultările, după partida aleasă de persoană.</p><table><tbody>${group('*', r => r.i, k => k ? inst(k) : 'fără partidă aleasă')}</tbody></table>
+    <h3 style="margin-top:22px">Dispozitive</h3><p class="hint">La iPhone, modelul e ghicit după ecran, deci apare un grup de modele.</p><table><tbody>${group('*', r => r.d, k => k || 'necunoscut (înainte de această versiune)')}</tbody></table>
     <h3 style="margin-top:22px">Ascultări pe piese</h3><table><tbody>${group('audio', r => r.s, title)}</tbody></table>
     <h3 style="margin-top:22px">Partide PDF descărcate</h3><table><tbody>${group('pdf', r => r.s + '|' + r.p, k => { const [s, p] = k.split('|'); return `${title(s)} — ${inst(p)}`; })}</tbody></table>
     <h3 style="margin-top:22px">Mape și ZIP-uri pe instrument</h3><table><tbody>${group('mapa', r => r.p, k => 'Mapă · ' + inst(k))}${group('zip', r => r.p, k => 'ZIP · ' + inst(k))}</tbody></table>`;

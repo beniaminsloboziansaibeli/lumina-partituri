@@ -52,7 +52,18 @@ const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + St
 const media = (pc, f) => `media/${pc.slug}/${f}`;
 /* contor anonim: descărcări și ascultări (fără cookie-uri) */
 const HIT_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://localhost:8787/hit' : 'https://lumina-admin.beniaminsloboziansaibeli.workers.dev/hit';
-const hit = (t, s = '', p = '') => { try { const b = JSON.stringify({ t, s, p }); navigator.sendBeacon ? navigator.sendBeacon(HIT_URL, b) : fetch(HIT_URL, { method: 'POST', body: b, keepalive: true }); } catch (_) {} };
+/* modelul aparatului: pe Android îl dă browserul (Chrome); iPhone-ul nu-l dă, așa că îl ghicim după ecran (grup de modele) */
+const IPHONES = { '320x568@2': 'SE (1) / 5s', '375x667@2': '6 / 7 / 8 / SE 2-3', '414x736@3': '6 Plus / 7 Plus / 8 Plus', '375x812@3': 'X / XS / 11 Pro / 12 mini / 13 mini',
+  '414x896@2': 'XR / 11', '414x896@3': 'XS Max / 11 Pro Max', '390x844@3': '12 / 12 Pro / 13 / 13 Pro / 14 / 16e', '428x926@3': '12 Pro Max / 13 Pro Max / 14 Plus',
+  '393x852@3': '14 Pro / 15 / 15 Pro / 16', '430x932@3': '14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus', '402x874@3': '16 Pro / 17 / 17 Pro', '440x956@3': '16 Pro Max / 17 Pro Max', '420x912@3': 'Air' };
+const devModel = (async () => {
+  try {
+    if (navigator.userAgentData?.getHighEntropyValues) { const v = await navigator.userAgentData.getHighEntropyValues(['model']); if (v.model) return v.model; }
+    if (/iPhone/.test(navigator.userAgent)) { const w = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height); return 'iPhone ' + (IPHONES[`${w}x${h}@${Math.round(devicePixelRatio)}`] || `${w}×${h}`); }
+  } catch (_) {}
+  return '';
+})();
+const hit = async (t, s = '', p = '') => { try { const b = JSON.stringify({ t, s, p, i: mine || '', m: await devModel }); navigator.sendBeacon ? navigator.sendBeacon(HIT_URL, b) : fetch(HIT_URL, { method: 'POST', body: b, keepalive: true }); } catch (_) {} };
 const ICON = {
   play: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.2 13.5 8l-9 5.8z" fill="currentColor"/></svg>',
   pause: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" fill="currentColor"/></svg>',
@@ -207,7 +218,7 @@ function openPick() {
   const g = $('#pickG'); g.innerHTML = '';
   P.instruments.filter(i => !i.hide).forEach((i, k) => {
     const b = el('button', i.id === mine ? 'on' : '', `<span class="pk-n">${String(k + 1).padStart(2, '0')}</span><span class="pk-t">${i[lang] || i.ro}</span>`);
-    b.onclick = () => { mine = i.id; LS.set('mine', mine); closePick(); renderMapa(); if (V.slug) openPiece(V.slug); };
+    b.onclick = () => { mine = i.id; LS.set('mine', mine); hit('pick', '', mine); closePick(); renderMapa(); if (V.slug) openPiece(V.slug); };
     g.appendChild(b);
   });
   $('#pick').classList.add('open'); $('#pick').setAttribute('aria-hidden', 'false');
