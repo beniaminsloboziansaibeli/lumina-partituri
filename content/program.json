@@ -260,7 +260,9 @@
       "credits": "muzica F. M. Lehman · aranjament Lim Ho",
       "arranger": "Lim Ho",
       "updated": "2026-12-04",
-      "score": "Partitura_generala.pdf"
+      "score": "Partitura_generala.pdf",
+      "audio": "audio.mp3",
+      "dur": "4:17"
     },
     {
       "slug": "veniti-cu-credinta",
