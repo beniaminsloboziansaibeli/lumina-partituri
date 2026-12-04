@@ -73,6 +73,25 @@
   ],
   "pieces": [
     {
+      "slug": "a-coborat-din-cer-isus",
+      "title": "A coborât din cer Isus",
+      "credits": "muzica V. Krivenkov · traducere A. Cotoman · aranjament A. Slănină",
+      "updated": "2026-12-04",
+      "score": "Partitura_generala.pdf",
+      "audio": "audio.mp3",
+      "dur": "1:26",
+      "parts": {
+        "v1": "Vioara_I.pdf",
+        "v2": "Vioara_II.pdf",
+        "v3": "Vioara_III.pdf",
+        "vc": "Violoncel.pdf",
+        "cb": "Contrabas.pdf"
+      },
+      "composer": "V. Krivenkov",
+      "translator": "A. Cotoman",
+      "arranger": "A. Slănină"
+    },
+    {
       "slug": "doarme-pruncul",
       "title": "Doarme Pruncul",
       "credits": "muzica V. Gusakova · traducere S. Izbaș · aranjament B. Slobozian-Saibeli",
@@ -94,25 +113,6 @@
       "composer": "V. Gusakova",
       "translator": "S. Izbaș",
       "arranger": "B. Slobozian-Saibeli"
-    },
-    {
-      "slug": "a-coborat-din-cer-isus",
-      "title": "A coborât din cer Isus",
-      "credits": "muzica V. Krivenkov · traducere A. Cotoman · aranjament A. Slănină",
-      "updated": "2026-12-04",
-      "score": "Partitura_generala.pdf",
-      "audio": "audio.mp3",
-      "dur": "1:26",
-      "parts": {
-        "v1": "Vioara_I.pdf",
-        "v2": "Vioara_II.pdf",
-        "v3": "Vioara_III.pdf",
-        "vc": "Violoncel.pdf",
-        "cb": "Contrabas.pdf"
-      },
-      "composer": "V. Krivenkov",
-      "translator": "A. Cotoman",
-      "arranger": "A. Slănină"
     },
     {
       "slug": "ascultati-copii-cum-curge",
