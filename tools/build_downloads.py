@@ -59,6 +59,18 @@ def footer(page, inst, n):
     text(page, 40, H - 12, f'Lumina s-a arătat · {inst["ro"]}', 'it', 7, GREY, align='l')
     text(page, W - 40, H - 12, str(n), 'reg', 7.5, GREY, align='r')
 
+def add_pages(doc, path):
+    # Orice pagină care nu e A4 (mai mică, Letter etc.) e mărită/micșorată pe o pagină A4,
+    # ca toate piesele din mapă să apară la aceeași mărime.
+    src = fitz.open(path)
+    for i, sp in enumerate(src):
+        r = sp.rect; land = r.width > r.height
+        W, H = (842, 595) if land else (595, 842)
+        if abs(r.width - W) < 3 and abs(r.height - H) < 3:
+            doc.insert_pdf(src, from_page=i, to_page=i)
+        else:
+            doc.new_page(width=W, height=H).show_pdf_page(fitz.Rect(0, 0, W, H), src, i)
+
 def build():
     prog = json.load(open(os.path.join(ROOT, 'content', 'program.json')))
     manifest = {}
@@ -84,7 +96,7 @@ def build():
         if has_cover: cover(doc, prog, inst); toc.append([1, 'Copertă', 1])
         for pc, paths in files:
             toc.append([1, pc['title'], len(doc) + 1])  # semne de carte în PDF, pentru navigare
-            for pth, _ in paths: doc.insert_pdf(fitz.open(pth))
+            for pth, _ in paths: add_pages(doc, pth)
         for i in range(1 if has_cover else 0, len(doc)): footer(doc[i], inst, i + 1)
         doc.set_toc(toc); doc.subset_fonts()
         doc.set_metadata({'title': f"{prog['title']} — {inst['ro']}", 'author': prog['subtitle']['ro'] + ' ' + str(prog['year'])})
