@@ -1,20 +1,20 @@
-# Lumina s-a arătat — site de partituri
+# Lumina s-a arătat — sheet-music site
 
-**Online:** https://beniaminsloboziansaibeli.github.io/lumina-partituri/
+**Live:** https://beniaminsloboziansaibeli.github.io/lumina-partituri/
 
-Site static, gratuit și fără parolă, pentru caravana de Crăciun „Lumina s-a arătat” (ediția a III-a, 2026): un cor de copii și o orchestră de cameră. A înlocuit linkul de Google Drive: fiecare muzician își alege instrumentul și primește direct partidele lui și înregistrările audio. Interfața e în română și rusă.
+A free, password-less static site for the “Lumina s-a arătat” (“The Light Has Appeared”) Christmas concert tour, 3rd edition, 2026: a children's choir and a chamber orchestra. It replaced a Google Drive link: each musician picks their instrument and gets their own parts and the audio recordings directly. The interface is in Romanian and Russian.
 
-## Ce face
-- **Cititor PDF vectorial** în pagină (pdf.js): randare la cerere, zoom cu +/−, Ctrl+rotiță și pinch pe telefon
-- **Alegerea partidei** la prima vizită; mapa se ține minte în `localStorage`
-- **Player audio** care continuă când treci de la o piesă la alta
-- Două teme, „Iarnă” (cu ninsoare și chiciură) și „Modern”
-- **Mapă de concert generată automat** pentru fiecare instrument: un singur PDF cu copertă și semne de carte, plus arhivă ZIP
+## Features
+- **In-page vector PDF reader** (pdf.js): on-demand rendering, zoom with +/−, Ctrl+wheel and pinch on phones
+- **Part selection** on the first visit; the choice is remembered in `localStorage`
+- **Audio player** that keeps playing while you move between pieces
+- Two themes, “Winter” (with snowfall and frost) and “Modern”
+- **Auto-generated concert book** for every instrument: one PDF with a cover and bookmarks, plus a ZIP archive
 
-## Cum funcționează
-- `content/program.json` descrie piesele, instrumentele și fișierele
-- `tools/build_downloads.py` (Python + PyMuPDF) generează mapele PDF și ZIP-urile
-- **GitHub Actions** rulează scriptul la fiecare schimbare de conținut și publică rezultatul
-- **Panou de administrare** (`/admin`) prin care organizatorii urcă partituri fără să știe Git. Autentificarea trece printr-un **Cloudflare Worker**, care ține ascuns tokenul GitHub și semnează fiecare commit cu numele persoanei.
+## How it works
+- `content/program.json` describes the pieces, instruments and files
+- `tools/build_downloads.py` (Python + PyMuPDF) generates the PDF books and ZIP files
+- **GitHub Actions** runs the script on every content change and publishes the result
+- An **admin panel** (`/admin`) lets organisers upload scores without knowing Git. Sign-in goes through a **Cloudflare Worker**, which keeps the GitHub token hidden and signs every commit with the person's name.
 
-**Stack:** HTML · CSS · JavaScript (fără framework) · pdf.js · Python · GitHub Actions · GitHub Pages · Cloudflare Workers
+**Stack:** HTML · CSS · JavaScript (no framework) · pdf.js · Python · GitHub Actions · GitHub Pages · Cloudflare Workers
