@@ -18,3 +18,7 @@ A free, password-less static site for the “Lumina s-a arătat” (“The Light
 - An **admin panel** (`/admin`) lets organisers upload scores without knowing Git. Sign-in goes through a **Cloudflare Worker**, which keeps the GitHub token hidden and signs every commit with the person's name.
 
 **Stack:** HTML · CSS · JavaScript (no framework) · pdf.js · Python · GitHub Actions · GitHub Pages · Cloudflare Workers
+
+## License
+
+Code: MIT, see [LICENSE](LICENSE). See [NOTICE](NOTICE) for the sheet music, lyrics, recordings and fonts, which are not covered.

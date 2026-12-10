@@ -1,0 +1,10 @@
+The code in this repository is licensed under the MIT License (see LICENSE).
+The following parts are NOT covered by the MIT License:
+
+- Musical content: sheet music (PDF), arrangements, lyrics and audio recordings
+  in media/, downloads/ and content/ are © their composers, lyricists,
+  arrangers and performers. They are published for the choir and orchestra of
+  the "Lumina s-a arătat" project and may not be reused without permission.
+- assets/og-image.jpg: photo, © its author.
+- Fonts in tools/fonts/ keep their own license, the SIL Open Font License 1.1:
+  Old Standard TT (Alexey Kryukov) and PT Mono (ParaType).
