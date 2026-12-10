@@ -2,6 +2,10 @@
 
 **Live:** https://beniaminsloboziansaibeli.github.io/lumina-partituri/
 
+| First visit: pick your part | In-page PDF reader with audio and download |
+|---|---|
+| ![First-visit dialog asking “What do you play?” with nine parts: violin I and II, viola, cello, double bass, piano, flute, percussion and conductor](docs/screenshots/part-picker.webp) | ![PDF reader showing the Violin I part of “Doarme Pruncul”, with part switcher, zoom, play and PDF download buttons](docs/screenshots/pdf-reader.webp) |
+
 A free, password-less static site for the “Lumina s-a arătat” (“The Light Has Appeared”) Christmas concert tour, 3rd edition, 2026: a children's choir and a chamber orchestra. It replaced a Google Drive link: each musician picks their instrument and gets their own parts and the audio recordings directly. The interface is in Romanian and Russian.
 
 ## Features
