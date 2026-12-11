@@ -251,7 +251,7 @@
       "slug": "despre-domnul-cantam-voios",
       "title": "Despre Domnul cântăm voios",
       "credits": "muzica V. Krivenkov · versuri L. Kamalova · aranjament R. A. Nichols",
-      "updated": "2026-12-04",
+      "updated": "2026-12-11",
       "score": "Partitura_generala.pdf",
       "parts": {
         "v1": "Vioara_I.pdf",
@@ -260,7 +260,8 @@
         "va": "Viola.pdf",
         "vc": "Violoncel.pdf",
         "cb": "Contrabas.pdf",
-        "flaut": "Flaut.pdf"
+        "flaut": "Flaut.pdf",
+        "pian": "Pian.pdf"
       },
       "composer": "V. Krivenkov",
       "lyricist": "L. Kamalova",
