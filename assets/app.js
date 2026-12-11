@@ -268,8 +268,8 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 function partsOf(pc) {
   const list = [];
   const ids = mine ? usesOf(mine) : [];
-  // partida proprie a instrumentului (ex. Viola) vine prima și se deschide implicit; apoi cele împrumutate (ex. Vioara III)
-  const my = ids.filter(id => pc.parts && pc.parts[id]).sort((a, b) => (b === mine) - (a === mine));
+  // partidele în ordinea din „uses”: la Violă, Vioara III (cheia sol) e prima și se deschide implicit, apoi Viola
+  const my = ids.filter(id => pc.parts && pc.parts[id]);
   my.forEach(id => list.push({ id, label: instName(id), file: pc.parts[id], mine: true }));
   list.push({ id: 'score', label: t('score'), file: pc.score, mine: !my.length && (inst(mine) || {}).fallback === 'score' });
   if (pc.lyrics) list.push({ id: 'lyrics', label: t('lyrics'), file: pc.lyrics });
