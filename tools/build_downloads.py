@@ -1,6 +1,6 @@
 """
 Generează, pentru fiecare instrument din content/program.json:
-  downloads/<id>/mapa.pdf   — Mapa de concert: copertă (fără, dacă instrumentul are "cover": false) + toate părțile, în ordinea concertului
+  downloads/<id>/mapa.pdf   — Mapa de concert, identică cu mapa tipărită (vezi tools/mapa_tipar.py)
   downloads/<id>/partituri.zip — părțile numerotate: „01 Doarme Pruncul — Viola.pdf” …
 și content/downloads.json (mărimi, pagini) pentru site.
 
@@ -8,6 +8,9 @@ Rulare:  python3 tools/build_downloads.py
 """
 import json, os, zipfile, unicodedata, re
 import pymupdf as fitz
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mapa_tipar
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONTS = os.path.join(ROOT, 'tools', 'fonts')
@@ -91,14 +94,8 @@ def build():
         out = os.path.join(ROOT, 'downloads', inst['id']); os.makedirs(out, exist_ok=True)
 
         # --- Mapa PDF ---
-        doc = fitz.open(); toc = []
-        has_cover = inst.get('cover', True)
-        if has_cover: cover(doc, prog, inst); toc.append([1, 'Copertă', 1])
-        for pc, paths in files:
-            toc.append([1, pc['title'], len(doc) + 1])  # semne de carte în PDF, pentru navigare
-            for pth, _ in paths: add_pages(doc, pth)
-        for i in range(1 if has_cover else 0, len(doc)): footer(doc[i], inst, i + 1)
-        doc.set_toc(toc); doc.subset_fonts()
+        # aceeași mapă ca cea tipărită (tools/mapa_tipar.py): copertă, program cu QR, piese fără întoarceri inutile
+        doc = mapa_tipar.mapa(inst['id']); doc.subset_fonts()
         doc.set_metadata({'title': f"{prog['title']} — {inst['ro']}", 'author': prog['subtitle']['ro'] + ' ' + str(prog['year'])})
         mapa = os.path.join(out, 'mapa.pdf'); doc.save(mapa, garbage=4, deflate=True)
         pages = len(doc)

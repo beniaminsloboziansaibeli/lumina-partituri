@@ -43,7 +43,7 @@ jobs:
       - name: Reface mapele
         if: steps.need.outputs.run == 'true'
         run: |
-          pip install --quiet pymupdf
+          pip install --quiet pymupdf numpy
           python tools/build_downloads.py
 
       - name: Commit

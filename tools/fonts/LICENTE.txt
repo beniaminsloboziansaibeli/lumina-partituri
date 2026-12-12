@@ -1,0 +1,5 @@
+Fonturile din acest folder sunt distribuite sub SIL Open Font License 1.1 (https://openfontlicense.org):
+- Cinzel Decorative — Natanael Gama (textul licenței: CinzelDecorative-OFL.txt)
+- Old Standard TT — Alexey Kryukov (Google Fonts, OFL 1.1)
+- IM FELL English SC — Igino Marini (Google Fonts, OFL 1.1)
+- PT Mono — ParaType (OFL 1.1)
