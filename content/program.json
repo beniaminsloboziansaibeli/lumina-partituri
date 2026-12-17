@@ -116,6 +116,8 @@
       "credits": "muzica V. Krivenkov · versuri V. Strelkov · aranjament V. Skumbin",
       "updated": "2026-12-04",
       "score": "Partitura_generala.pdf",
+      "audio": "audio.mp3",
+      "dur": "3:27",
       "parts": {
         "v1": "Vioara_I.pdf",
         "v2": "Vioara_II.pdf",
